@@ -1,0 +1,287 @@
+<title>Fieldnote Web Analytics</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a product analytics overview for a team
+   IDEA a Swiss timetable: strict left edge, hanging numerals, thick top rule
+   PICTURE the visitors line (current vs prior period) at full width under the KPIs
+   COLOUR white / near-black ink, one blue for "this period", grey for prior, green/red for change only
+   TYPE Archivo wide 800 for figures + Archivo text
+   LAYOUT laptop: header, 4 KPIs, line 2/3 + sources 1/3, pages 2/3 + referrers 1/3; phone: one column in that order */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111214);--panel:light-dark(#ffffff,#18191c);--ink:light-dark(#111111,#f0f0f0);
+--muted:light-dark(#5c5c5c,#a3a3a3);--rule:light-dark(#e4e4e4,#2c2d31);--grid:light-dark(#efefef,#25262a);
+--accent:light-dark(#1f6fd1,#4b9bf0);--prior:light-dark(#a8a8a8,#5f6168);
+--accentFill:color-mix(in srgb,var(--accent) 9%,transparent);--barQuiet:color-mix(in srgb,var(--s1) 50%,var(--bg));
+--up:light-dark(#0f7b3a,#4cc77a);--down:light-dark(#c0262d,#ff7b72);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#6a4ce2,#9887ef);--s5:light-dark(#9a9a9a,#6f7178)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-block:20px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;border-top:6px solid var(--ink);padding-top:16px;margin-bottom:24px}
+h1{font:800 clamp(28px,4vw,40px)/1.05 Archivo,sans-serif;font-stretch:112%;letter-spacing:-.02em;margin:0}
+.sub{color:var(--muted);margin:6px 0 0;font-size:15px}
+.range{display:flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.range button{font:600 14px Archivo,sans-serif;color:var(--muted);background:var(--panel);border:0;border-left:1px solid var(--rule);padding:10px 14px;min-height:44px;cursor:pointer}
+.range button:first-child{border-left:0}
+.range button:hover{color:var(--ink)}
+.range button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.range button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:28px}
+.kpi{padding:16px 16px 18px 0;border-left:1px solid var(--rule);padding-left:16px}
+.kpi:first-child{border-left:0;padding-left:0}
+.kpi .label{color:var(--muted);font-size:14px}
+.kpi .val{font:800 clamp(30px,3.6vw,42px)/1.1 Archivo,sans-serif;font-stretch:112%;letter-spacing:-.02em;margin:4px 0 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chg{font-weight:600;font-size:14px;white-space:nowrap}
+.chg.good{color:var(--up)}.chg.bad{color:var(--down)}
+.chg small{color:var(--muted);font-weight:400;font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;margin-bottom:28px}
+.card h2{font-size:17px;font-weight:600;margin:0 0 2px}
+.card .note{color:var(--muted);font-size:14px;margin:0 0 12px}
+.card{border-top:2px solid var(--ink);padding-top:12px}
+.fig{position:relative;height:320px}
+.fig.short{height:220px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted);margin-bottom:8px}
+.sw{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.sw.dash{background:repeating-linear-gradient(90deg,var(--prior) 0 4px,transparent 4px 7px)}
+.srcs{list-style:none;padding:0;margin:12px 0 0;font-size:14px}
+.srcs li{display:grid;grid-template-columns:14px 1fr auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule)}
+.srcs .dot{width:10px;height:10px;border-radius:50%}
+.srcs .n{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.srcs .p{font-weight:600;font-variant-numeric:tabular-nums;width:3.4em;text-align:right}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;color:var(--muted);font-weight:400;padding:8px 6px;border-bottom:1px solid var(--ink)}
+td{padding:9px 6px;border-bottom:1px solid var(--rule)}
+th.r,td.r{text-align:right;white-space:nowrap}
+td.host{overflow-wrap:anywhere}
+.foot{color:var(--muted);font-size:13px;margin-top:8px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.kpi{border-left:0;padding-left:0;border-top:1px solid var(--rule)}.kpi:first-child{border-top:0}.fig{height:260px}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="title">Fieldnote</h1>
+      <p class="sub" id="finding">Loading…</p>
+    </div>
+    <div class="range" role="group" aria-label="Date range">
+      <button type="button" data-days="7" aria-pressed="false">Last 7 days</button>
+      <button type="button" data-days="30" aria-pressed="true">Last 30 days</button>
+      <button type="button" data-days="90" aria-pressed="false">Last 90 days</button>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis" aria-label="Key metrics"></section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Visitors per day</h2>
+      <p class="note" id="lineNote">Current period vs the period before it</p>
+      <div class="legend"><span><i class="sw" style="background:var(--accent)"></i>This period</span><span><i class="sw dash"></i>Prior period</span></div>
+      <div class="fig"><canvas id="lineChart" aria-label="Line chart of daily visitors" role="img"></canvas></div>
+    </section>
+    <section class="card">
+      <h2>Traffic sources</h2>
+      <p class="note">Share of visitors</p>
+      <div class="fig short"><canvas id="srcChart" aria-label="Donut chart of traffic sources" role="img"></canvas></div>
+      <ul class="srcs" id="srcList"></ul>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Top pages</h2>
+      <p class="note">Pageviews in the selected range</p>
+      <div class="fig" id="pagesFig"><canvas id="pagesChart" aria-label="Bar chart of top pages by pageviews" role="img"></canvas></div>
+    </section>
+    <section class="card">
+      <h2>Top referrers</h2>
+      <p class="note">Visitors sent, with change vs prior period</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Referrer</th><th class="r">Visitors</th><th class="r">Change</th></tr></thead>
+        <tbody id="refBody"></tbody>
+      </table></div>
+    </section>
+  </div>
+  <p class="foot">All figures are sample data generated in the page. Swap the constants at the top of the script for your own.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+{
+/* =====================================================================
+   DATA — replace these constants with your own exports.
+   ===================================================================== */
+
+// Site name shown in the header.
+const SITE_NAME = "Fieldnote";
+
+// Last day of data (inclusive). Ranges count back from here.
+const END_DATE = "2026-12-01";
+
+// DAILY: one row per day, oldest first. Needs at least 2× the longest range (180 days).
+// Fields: date (YYYY-MM-DD), visitors, pageviews, sessions, bounces (single-page sessions),
+// sessionSeconds (total engaged seconds across all sessions).
+// Sample generator below — replace with a literal array, e.g.
+// const DAILY = [{date:"2026-06-05",visitors:3120,pageviews:9010,sessions:3890,bounces:1650,sessionSeconds:612000}, ...];
+const DAILY = (() => {
+  let s = 42; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const end = new Date(END_DATE + "T00:00:00Z"), rows = [];
+  for (let i = 179; i >= 0; i--) {
+    const d = new Date(end); d.setUTCDate(end.getUTCDate() - i);
+    const dow = d.getUTCDay(), weekend = dow === 0 || dow === 6;
+    const trend = 2600 + (179 - i) * 7.5;                 // steady growth
+    const launch = i < 12 && i > 6 ? 900 * (1 - Math.abs(i - 9) / 3) : 0; // a launch spike
+    const visitors = Math.round((trend + launch) * (weekend ? 0.72 : 1) * (0.92 + rnd() * 0.16));
+    const sessions = Math.round(visitors * (1.22 + rnd() * 0.06));
+    const pageviews = Math.round(sessions * (2.45 + rnd() * 0.35));
+    const bounces = Math.round(sessions * (0.44 - (179 - i) * 0.0003 + rnd() * 0.04));
+    const sessionSeconds = Math.round(sessions * (150 + (179 - i) * 0.12 + rnd() * 20));
+    rows.push({ date: d.toISOString().slice(0, 10), visitors, pageviews, sessions, bounces, sessionSeconds });
+  }
+  return rows;
+})();
+
+// TRAFFIC_SOURCES: share of visitors per source (shares should sum to 1).
+const TRAFFIC_SOURCES = [
+  { name: "Organic search", share: 0.46 },
+  { name: "Direct",         share: 0.24 },
+  { name: "Social",         share: 0.14 },
+  { name: "Referral",       share: 0.11 },
+  { name: "Email",          share: 0.05 }
+];
+
+// TOP_PAGES: pageviews for a 30-day window. Other ranges scale by traffic volume.
+const TOP_PAGES = [
+  { path: "/",                         views: 58210 },
+  { path: "/pricing",                  views: 21460 },
+  { path: "/blog/offline-sync",        views: 17930 },
+  { path: "/features/templates",       views: 13120 },
+  { path: "/download",                 views: 11840 },
+  { path: "/blog/markdown-shortcuts",  views: 8770 },
+  { path: "/docs/getting-started",     views: 7390 },
+  { path: "/changelog",                views: 5210 }
+];
+
+// TOP_REFERRERS: visitors for a 30-day window, and the same metric for the 30 days before.
+const TOP_REFERRERS = [
+  { host: "google.com",            visitors: 38420, prior: 34110 },
+  { host: "news.ycombinator.com",  visitors: 6930,  prior: 1240 },
+  { host: "reddit.com",            visitors: 4110,  prior: 4380 },
+  { host: "producthunt.com",       visitors: 2860,  prior: 3020 },
+  { host: "github.com",            visitors: 2240,  prior: 1980 },
+  { host: "bing.com",              visitors: 1630,  prior: 1710 },
+  { host: "duckduckgo.com",        visitors: 1190,  prior: 960 }
+];
+
+/* ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? (n / 1e3).toFixed(1) + "k" : Math.round(n).toLocaleString("en-US");
+const full = n => Math.round(n).toLocaleString("en-US");
+const dur = s => `${Math.floor(s / 60)}m ${String(Math.round(s % 60)).padStart(2, "0")}s`;
+const pct = (a, b) => b ? (a - b) / b * 100 : 0;
+const css = name => getComputedStyle(document.body).getPropertyValue(name).trim() || "#888";
+const resolved = name => { const el = document.createElement("i"); el.style.color = `var(${name})`; document.body.appendChild(el); const c = getComputedStyle(el).color; el.remove(); return c; };
+
+let days = 30, charts = [];
+
+function summarise(rows) {
+  const t = rows.reduce((a, r) => { for (const k in r) if (k !== "date") a[k] = (a[k] || 0) + r[k]; return a; }, {});
+  return { visitors: t.visitors, pageviews: t.pageviews, bounce: t.bounces / t.sessions * 100, avg: t.sessionSeconds / t.sessions };
+}
+
+function changeHTML(delta, lowerIsBetter, unit) {
+  const up = delta >= 0, good = lowerIsBetter ? !up : up;
+  const arrow = up ? "▲" : "▼";
+  const txt = unit === "pt" ? `${Math.abs(delta).toFixed(1)} pts` : `${Math.abs(delta).toFixed(1)}%`;
+  return `<span class="chg ${good ? "good" : "bad"}"><span aria-hidden="true">${arrow}</span> <span class="sr">${up ? "Up" : "Down"}</span> ${txt} <small>vs prior</small></span>`;
+}
+
+function render() {
+  charts.forEach(c => c.destroy()); charts = [];
+  const cur = DAILY.slice(-days), prev = DAILY.slice(-2 * days, -days);
+  const a = summarise(cur), b = summarise(prev);
+  const scale = a.visitors / summarise(DAILY.slice(-30)).visitors;
+
+  $("title").textContent = SITE_NAME;
+  const vChg = pct(a.visitors, b.visitors);
+  $("finding").textContent = `${full(a.visitors)} visitors in the last ${days} days, ${vChg >= 0 ? "up" : "down"} ${Math.abs(vChg).toFixed(1)}% on the ${days} days before`;
+
+  const K = [
+    { label: "Visitors",         val: fmt(a.visitors),          d: vChg },
+    { label: "Pageviews",        val: fmt(a.pageviews),         d: pct(a.pageviews, b.pageviews) },
+    { label: "Bounce rate",      val: a.bounce.toFixed(1) + "%", d: a.bounce - b.bounce, lower: true, unit: "pt" },
+    { label: "Avg session",      val: dur(a.avg),               d: pct(a.avg, b.avg) }
+  ];
+  $("kpis").innerHTML = K.map(k => `<div class="kpi"><div class="label">${k.label}</div><div class="val">${k.val}</div>${changeHTML(k.d, k.lower, k.unit)}</div>`).join("");
+
+  const ink = resolved("--ink"), muted = resolved("--muted"), grid = resolved("--grid"), bg = resolved("--bg");
+  Chart.defaults.font.family = "Archivo, system-ui, sans-serif";
+  Chart.defaults.font.size = 13;
+  Chart.defaults.color = muted;
+  const tooltip = { backgroundColor: ink, titleColor: bg, bodyColor: bg, padding: 10, cornerRadius: 6, displayColors: false };
+
+  // Line chart
+  const labels = cur.map(r => new Date(r.date + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }));
+  const accent = resolved("--accent");
+  charts.push(new Chart($("lineChart"), {
+    type: "line",
+    data: { labels, datasets: [
+      { label: "This period", data: cur.map(r => r.visitors), borderColor: accent, backgroundColor: accent, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, tension: .25,
+        fill: { target: "origin", above: resolved("--accentFill") } },
+      { label: "Prior period", data: prev.map(r => r.visitors), borderColor: resolved("--prior"), borderWidth: 1.5, borderDash: [4, 3], pointRadius: 0, pointHoverRadius: 4, tension: .25 }
+    ]},
+    options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+      plugins: { legend: { display: false }, tooltip: { ...tooltip, displayColors: true, callbacks: { label: c => ` ${c.dataset.label}: ${full(c.parsed.y)}` } } },
+      scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: days > 30 ? 8 : 7, maxRotation: 0 } },
+                y: { beginAtZero: true, grid: { color: grid }, border: { display: false }, ticks: { callback: v => fmt(v), maxTicksLimit: 5 } } } }
+  }));
+  $("lineNote").textContent = `${labels[0]} – ${labels[labels.length - 1]}, compared with the ${days} days before`;
+
+  // Donut
+  const srcColors = ["--s1", "--s2", "--s3", "--s4", "--s5"].map(resolved);
+  charts.push(new Chart($("srcChart"), {
+    type: "doughnut",
+    data: { labels: TRAFFIC_SOURCES.map(s => s.name), datasets: [{ data: TRAFFIC_SOURCES.map(s => s.share * a.visitors), backgroundColor: srcColors, borderColor: resolved("--panel"), borderWidth: 2, hoverOffset: 4 }] },
+    options: { maintainAspectRatio: false, cutout: "64%", plugins: { legend: { display: false },
+      tooltip: { ...tooltip, callbacks: { label: c => ` ${c.label}: ${full(c.parsed)} (${(TRAFFIC_SOURCES[c.dataIndex].share * 100).toFixed(0)}%)` } } } }
+  }));
+  $("srcList").innerHTML = TRAFFIC_SOURCES.map((s, i) => `<li><span class="dot" style="background:${srcColors[i]}"></span><span>${esc(s.name)}</span><span class="n">${fmt(s.share * a.visitors)}</span><span class="p">${(s.share * 100).toFixed(0)}%</span></li>`).join("");
+
+  // Top pages
+  const pages = TOP_PAGES.map(p => ({ ...p, views: p.views * scale })).sort((x, y) => y.views - x.views);
+  charts.push(new Chart($("pagesChart"), {
+    type: "bar",
+    data: { labels: pages.map(p => p.path), datasets: [{ data: pages.map(p => p.views), backgroundColor: pages.map((p, i) => i === 0 ? accent : resolved("--barQuiet")), borderRadius: 4, borderSkipped: "start", barPercentage: .78, categoryPercentage: .9 }] },
+    options: { indexAxis: "y", maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { ...tooltip, callbacks: { label: c => ` ${full(c.parsed.x)} pageviews` } } },
+      scales: { x: { beginAtZero: true, grid: { color: grid }, border: { display: false }, ticks: { callback: v => fmt(v), maxTicksLimit: 5 } },
+                y: { grid: { display: false }, ticks: { color: ink, callback: function (v) { const l = this.getLabelForValue(v); return window.innerWidth < 480 && l.length > 18 ? l.slice(0, 17) + "…" : l; } } } } }
+  }));
+
+  // Referrers table
+  $("refBody").innerHTML = TOP_REFERRERS.map(r => {
+    const v = r.visitors * scale, p = r.prior * scale, d = pct(v, p);
+    return `<tr><td class="host">${esc(r.host)}</td><td class="r">${full(v)}</td><td class="r">${changeHTML(d).replace(/<small>.*?<\/small>/, "")}</td></tr>`;
+  }).join("");
+
+  document.querySelectorAll(".range button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.days === days)));
+}
+
+document.querySelectorAll(".range button").forEach(b => b.addEventListener("click", () => { days = +b.dataset.days; render(); }));
+
+// Re-render when the theme flips so canvas colours follow.
+const themeWatch = new MutationObserver(render);
+themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+
+render();
+}
+</script>
+<style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>
