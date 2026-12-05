@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lernzettel Kap. 5 Produktion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm study notes, a good tutor's summary sheets
+   IDEA five A4 learning sheets that sit on the study board like scanned paper
+   PICTURE each sheet carries its own redrawn diagram from the lecture, drawn clean
+   COLOUR white paper, ink blue for structure, orange for formulas to know, pale fills
+   TYPE Hanken Grotesk throughout, Caveat for small handwritten hints
+   LAYOUT A4 pages stacked on a grey desk; print = one sheet per page */
+:root{color-scheme:light;--ink:#15171a;--muted:#5b6169;--rule:#d8dbe0;--blue:#2451d6;--blueBg:#eef2ff;--org:#c8410b;--orgBg:#fff3ec;--green:#1d7a4a;--greenBg:#eaf6ef;--desk:#e6e8eb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:13.5px/1.45 "Hanken Grotesk",system-ui,sans-serif}
+.top{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:14px 16px;font-size:14px}
+.top a,.top button{font:inherit;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--rule);border-radius:8px;padding:8px 12px;text-decoration:none;cursor:pointer}
+.stack{display:grid;justify-content:center;gap:24px;padding:0 0 40px}
+.page{width:210mm;height:297mm;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.12),0 6px 20px rgb(0 0 0/.10);padding:12mm 13mm 10mm;display:flex;flex-direction:column;gap:9px;overflow:hidden;position:relative}
+.hd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:5px;font-size:12px;color:var(--muted)}
+.hd b{color:var(--ink);font-size:13px}
+h1{font-size:27px;line-height:1.08;letter-spacing:-.02em;margin:4px 0 0;font-weight:800;text-wrap:balance}
+.lead{font-size:15px;color:var(--muted);margin:0}
+h2{font-size:15.5px;margin:4px 0 2px;font-weight:800;display:flex;align-items:baseline;gap:8px}
+h2 .sl{font-size:11.5px;font-weight:500;color:var(--muted)}
+p{margin:0}
+ul{margin:0;padding-left:18px}li{margin:1px 0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gw{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:start}
+.box{border:1px solid var(--rule);border-radius:8px;padding:8px 10px}
+.def{background:var(--blueBg);border:0;border-left:4px solid var(--blue);border-radius:4px}
+.key{background:var(--orgBg);border:0;border-left:4px solid var(--org);border-radius:4px}
+.ok{background:var(--greenBg);border:0;border-left:4px solid var(--green);border-radius:4px}
+.f{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:15.5px;white-space:nowrap}
+.fb{display:block;text-align:center;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:17px;margin:4px 0}
+.hand{font-family:Caveat,cursive;font-size:17px;color:var(--blue);line-height:1.1}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:5px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:baseline}
+.steps li::before{content:counter(s);width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:"Hanken Grotesk",sans-serif;font-size:9px;fill:var(--ink)}
+.cap{font-size:12px;color:var(--muted);margin-top:2px}
+.route{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.route div{border:1px solid var(--rule);border-radius:7px;padding:6px 8px;font-size:12.5px;line-height:1.25}
+.route div b{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.route .on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chk{list-style:none;padding:0}.chk li::before{content:"☐ ";font-size:15px}
+.ft{margin-top:auto;display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);border-top:1px solid var(--rule);padding-top:5px}
+.ans{transform:rotate(180deg);font-size:12px;color:var(--muted)}
+.mini td,.mini th{padding:3px 5px}
+@page{size:A4;margin:0}
+@media print{body{background:#fff}.top{display:none}.stack{display:block;padding:0}.page{box-shadow:none;break-after:page;zoom:1!important}}
+</style>
+</head>
+<body>
+<div class="top"><a href="study-board.html" onclick="if(history.length>1){history.back();return false}">← Study Board</a><span>Kapitel 5 · Produktion · 5 Lernzettel aus 29 Folien</span><button id="pr" hidden>Drucken / als PDF</button></div>
+<main class="stack">
+
+<!-- ============ 1 ============ -->
+<section class="page" id="s1">
+  <div class="hd"><b>BWL · Kapitel 5 · Produktion</b><span>Lernzettel 1 / 5</span></div>
+  <h1>Produktion heißt: Güter rein, andere Güter raus</h1>
+  <p class="lead">Grundbegriffe und der Fahrplan durch das Kapitel.</p>
+  <div class="route" aria-label="Fahrplan">
+    <div class="on"><b>Zettel 1</b>Grundbegriffe, Black Box</div>
+    <div><b>Zettel 2</b>Produktionsfunktion, Isoquanten</div>
+    <div><b>Zettel 3</b>Kosten, Minimalkosten&shy;kombination</div>
+    <div><b>Zettel 4</b>Faktorpreise ändern sich</div>
+    <div><b>Zettel 5</b>Kostenbegriffe, Planung, Check</div>
+  </div>
+  <h2>Begriffe <span class="sl">Folie 1</span></h2>
+  <table>
+    <tr><th style="width:28%">Begriff</th><th>Bedeutung</th></tr>
+    <tr><td><b>Güter</b></td><td>Waren <i>und</i> Dienstleistungen.</td></tr>
+    <tr><td><b>Güter-Produktion</b></td><td>Kombination von Gütern und deren Transformation in andere Güter.</td></tr>
+    <tr><td><b>Produktionsfaktoren</b></td><td>Die in der Produktion eingesetzten Güter (Inputs). Faktorarten: <b>Arbeitskraft</b>, <b>Werkstoffe</b>, <b>Betriebsmittel</b>.</td></tr>
+    <tr><td><b>Produkte</b></td><td>Die Ergebnisse der Güter-Produktion (Outputs).</td></tr>
+  </table>
+  <h2>Zwei Perspektiven auf Produktion <span class="sl">Folie 3</span></h2>
+  <svg viewBox="0 0 300 92" aria-label="Black Box: Faktoren gehen hinein, Produkte kommen heraus">
+    <defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L6 3L0 6z" fill="#15171a"/></marker></defs>
+    <g stroke="#15171a" stroke-width="1" marker-end="url(#ar)"><path d="M20 22H105M20 36H105M20 58H105M20 72H105M195 32H280M195 62H280"/></g>
+    <rect x="105" y="10" width="90" height="72" fill="#15171a"/>
+    <text x="150" y="50" text-anchor="middle" style="fill:#fff;font-size:11px;font-weight:700">Produktion</text>
+    <text x="62" y="50" text-anchor="middle">Faktoren (Inputs)</text>
+    <text x="62" y="88" text-anchor="middle" style="fill:#5b6169;font-size:8px">r₁, r₂, …, rₙ</text>
+    <text x="238" y="50" text-anchor="middle">Produkte (Outputs)</text>
+    <text x="238" y="88" text-anchor="middle" style="fill:#5b6169;font-size:8px">Menge x</text>
+  </svg>
+  <div class="g2">
+    <div class="box"><b>Ingenieur</b><br>interessiert sich für die genauen technischen Abläufe <i>in</i> der Box.</div>
+    <div class="box def"><b>Wirtschaftswissenschaftler</b><br>betrachtet das Innere als <b>„Black Box“</b> (hoher Grad an Abstraktion): nur Inputs und Outputs zählen.</div>
+  </div>
+  <h2>Was alles Produktion ist <span class="sl">Folie 2</span></h2>
+  <div class="g2">
+    <div class="box"><b>Sachgüter</b><ul><li>Automobilmontage, Ölraffinerie, Bauernhof</li><li>in Eigenleistung ein Haus bauen</li><li>Weihnachtsplätzchen backen, Ölgemälde malen</li></ul></div>
+    <div class="box"><b>Dienstleistungen und Immaterielles</b><ul><li>Spareinlagen annehmen, Auto versichern</li><li>Vorlesung halten, Fahrrad reparieren</li><li>Müll verbrennen oder verwerten, Oper komponieren, Roman schreiben</li></ul></div>
+  </div>
+  <div class="box key"><b>Merke:</b> Produktion ist nicht nur Fabrik. Sobald Güter (auch Arbeitszeit, Wissen, Geräte) zu einem anderen Gut kombiniert werden, ist es Produktion, auch bei Banken, Versicherungen und Künstlern.</div>
+  <div class="ft"><span>Quelle: Vorlesung Einführung in die BWL, Kap. 5, Folien 1–3</span><span>1</span></div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="page" id="s2">
+  <div class="hd"><b>BWL · Kapitel 5 · Produktion</b><span>Lernzettel 2 / 5</span></div>
+  <h1>Produktionsfunktion und Isoquanten</h1>
+  <p class="lead">Wie viel kommt maximal heraus, und welche Faktormischungen liefern dieselbe Menge?</p>
+  <div class="box key">
+    <b>Produktionsfunktion</b> <span class="sl" style="color:var(--muted);font-size:11.5px">Folie 4</span><br>
+    beschreibt die funktionale Beziehung zwischen Faktoreinsatzmengen und <b>maximalen</b> Ausbringungsmengen:
+    <span class="fb">x = φ(r₁, r₂, …, rₙ)</span>
+    Beispiel <b>Cobb-Douglas</b>: <span class="f">x = α₀ · r₁<sup>α₁</sup> · r₂<sup>α₂</sup> · … · rₙ<sup>αₙ</sup></span> mit <span class="f">α₀ &gt; 0, 0 &lt; α₁, …, αₙ &lt; 1</span>
+  </div>
+  <p><b>Beachten:</b> Alle Formeln und Analysen im Kapitel gelten für <b>1 Produkt</b> bei mehreren Produktionsfaktoren.</p>
+  <h2>Isoquante <span class="sl">Folie 5</span></h2>
+  <div class="g2">
+    <div class="box def"><b>Frage:</b> Mit welchen Kombinationen <span class="f">r = (r₁, r₂)</span> lässt sich eine gegebene Menge x <b>technisch effizient</b> („ohne Verschwendung“) herstellen?<br><b>Antwort:</b> Diese Kombinationen liegen auf einer <b>Isoquante</b>.</div>
+    <div class="box"><b>Formale Bedingung:</b> <span class="f">φ(r) = x</span><br><b>Intuition:</b> Höhenlinie des „Produktionsgebirges“, wie auf einer Wanderkarte.<br>Die <i>Form</i> hängt von den technischen Eigenschaften des Produktionsprozesses ab.</div>
+  </div>
+  <h2>Drei Formen von Isoquanten <span class="sl">Folien 6–8</span></h2>
+  <div class="g3">
+    <figure style="margin:0"><svg id="iso1" viewBox="0 0 170 135"></svg><div class="cap"><b>Typ 1 · Limitationalität</b><br>r₁ Arbeit, r₂ Einzelteile</div></figure>
+    <figure style="margin:0"><svg id="iso2" viewBox="0 0 170 135"></svg><div class="cap"><b>Typ 2 · perfekte Substitution</b><br>r₁ Unkraut jäten, r₂ Herbizide</div></figure>
+    <figure style="margin:0"><svg id="iso3" viewBox="0 0 170 135"></svg><div class="cap"><b>Typ 3 · allgemein</b><br>r₁ Arbeit, r₂ Energie</div></figure>
+  </div>
+  <table>
+    <tr><th>Typ</th><th>Form</th><th>Austauschbarkeit der Faktoren</th><th>Beispiel</th></tr>
+    <tr><td><b>1 Limitational</b></td><td>L-förmig, Ecken auf einem Strahl</td><td>keine: festes Einsatzverhältnis. Mehr von nur einem Faktor bringt nichts, effizient sind nur die Eckpunkte.</td><td>Maschinenbauer (Arbeit, Einzelteile)</td></tr>
+    <tr><td><b>2 Perfekt substitutional</b></td><td>parallele Geraden</td><td>vollständig: ein Faktor kann den anderen in festem Verhältnis ganz ersetzen.</td><td>Unkraut jäten oder Herbizide</td></tr>
+    <tr><td><b>3 Allgemein</b></td><td>zum Ursprung gekrümmte (konvexe) Kurven</td><td>begrenzt: je weniger von einem Faktor, desto mehr vom anderen ist nötig. Cobb-Douglas gehört hierher.</td><td>Straßenbau (Arbeit, Energie)</td></tr>
+  </table>
+  <div class="box ok"><span class="hand">Prüfungstipp:</span> Zu einer Isoquante gehört immer <i>eine</i> Menge x. Weiter vom Ursprung entfernt heißt mehr Output.</div>
+  <div class="ft"><span>Folien 4–8</span><span>2</span></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="page" id="s3">
+  <div class="hd"><b>BWL · Kapitel 5 · Produktion</b><span>Lernzettel 3 / 5</span></div>
+  <h1>Kosten und die Minimalkostenkombination</h1>
+  <p class="lead">Von allen effizienten Mischungen wählen wir die billigste. So entsteht die Kostenfunktion K(x).</p>
+  <div class="box def"><b>Kosten</b> sind der Wert aller für die Erstellung der betrieblichen Leistungen verbrauchten Güter und Dienstleistungen. <span style="color:var(--muted)">(Busse von Colbe u. a., Folie 9)</span>
+    <ul><li><b>Mengengerüst:</b> Verzehr von Gütern bzw. Einsatz von Produktionsfaktoren</li><li><b>Bewertung:</b> nötig, um Faktoreinsatzmengen vergleichbar zu machen</li><li><b>Bezug zur betrieblichen Leistung:</b> nur Einsatz für produktive Zwecke führt zu Kosten (vgl. Kap. 9)</li></ul></div>
+  <div class="gw">
+    <div style="display:grid;gap:7px">
+      <p><b>Kosten</b> = Einsatzmengen mal Preise: <span class="f">K = r₁q₁ + r₂q₂ + … + rₙqₙ</span></p>
+      <p><b>Kostengerade</b> <span style="color:var(--muted)">(Folie 10)</span>: alle Faktorkombinationen mit gleichen Kosten. Weiter außen = teurer.</p>
+      <p><b>Minimalkostenkombination (MKK)</b> <span style="color:var(--muted)">(Folien 11, 13)</span>: die Kombination, mit der eine vorgegebene Menge x am billigsten hergestellt wird. Grafisch: die niedrigste Kostengerade, die die Isoquante gerade noch <b>berührt</b>.</p>
+      <div class="box key">Zu jeder Menge x gibt es (mindestens) eine MKK mit Minimalkosten K. Also <b>K = K(x)</b>, die <b>Kostenfunktion</b>.</div>
+    </div>
+    <figure style="margin:0"><svg id="mkk" viewBox="0 0 200 165"></svg><div class="cap">Straßenbau, x = 3. <span style="color:#c8410b">Rot gestrichelt: K = 260 €</span>, schneidet die Isoquante zweimal, also teurer als nötig. <span style="color:#2451d6">Blau: K = 189,74 €</span>, berührt sie in der MKK.</div></figure>
+  </div>
+  <h2>Kostenfunktion berechnen, Cobb-Douglas <span class="sl">Folien 12, 14, 15</span></h2>
+  <div class="gw">
+    <ol class="steps">
+      <li><span><b>Ziel:</b> <span class="f">f(r₁, r₂) = q₁r₁ + q₂r₂</span> → minimieren</span></li>
+      <li><span><b>Nebenbedingung:</b> <span class="f">x = r₁<sup>½</sup> · r₂<sup>½</sup></span> ⇒ <span class="f">x² = r₁r₂</span> ⇒ <span class="f">r₂ = x²/r₁</span></span></li>
+      <li><span><b>Einsetzen:</b> <span class="f">g(r₁) = q₁r₁ + q₂x²/r₁</span></span></li>
+      <li><span><b>Ableiten, null setzen:</b> <span class="f">g′(r₁) = q₁ − q₂x²/r₁² = 0</span><br>⇒ <span class="f">r₁ = √(q₂/q₁) · x</span>, <span class="f">r₂ = √(q₁/q₂) · x</span> (MKK)</span></li>
+      <li><span><b>Kostenfunktion:</b> <span class="f">K(x) = 2 · √(q₁q₂) · x</span></span></li>
+    </ol>
+    <div class="box">
+      <b>Zahlenbeispiel Straßenbau</b><br><span style="color:var(--muted);font-size:12px">q₁ = 50 € je Arbeitsstunde, q₂ = 20 € je 100 kWh (eigene Rechnung)</span>
+      <table class="mini">
+        <tr><td>K(x)</td><td class="n">2·√1000·x ≈ 63,25·x</td></tr>
+        <tr><td>r₁ (Stunden)</td><td class="n">≈ 0,632·x</td></tr>
+        <tr><td>r₂ (in 100 kWh)</td><td class="n">≈ 1,581·x</td></tr>
+        <tr><td>für x = 3</td><td class="n">1,90 h · 474 kWh · 189,74 €</td></tr>
+      </table>
+    </div>
+  </div>
+  <p style="font-size:12.5px;color:var(--muted)">Die 2. Ableitung (Minimum-Check) muss in der Veranstaltung nicht geprüft werden. Alternativen: Lagrange-Ansatz, oder grafisch, wenn nur eine Menge oder der qualitative Verlauf gefragt ist.</p>
+  <div class="ft"><span>Folien 9–15</span><span>3</span></div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="page" id="s4">
+  <div class="hd"><b>BWL · Kapitel 5 · Produktion</b><span>Lernzettel 4 / 5</span></div>
+  <h1>Was passiert, wenn sich der Lohn ändert?</h1>
+  <p class="lead">Schlagzeilen wie „Wird der Mindestlohn zum Jobkiller?“ lassen sich mit Isoquanten und Kostengeraden analysieren (Folie 16). Die Folien zeigen eine <b>Senkung</b> der Lohnkosten q₁. Bei einer Erhöhung gilt alles umgekehrt.</p>
+  <div class="gw">
+    <div style="display:grid;gap:7px">
+      <h2 style="margin:0">1 · Die Kostengerade dreht sich <span class="sl">Folien 17–19</span></h2>
+      <p>Bei gleichem Budget K bleibt der Achsenabschnitt bei r₂ (<span class="f">K/q₂</span>) gleich. Der bei r₁ (<span class="f">K/q₁</span>) wird größer, weil Arbeit billiger ist. Die Gerade wird <b>flacher</b>.</p>
+      <h2 style="margin:0">2 · Neue Faktornachfrage <span class="sl">Folie 20</span></h2>
+      <ul>
+        <li><b>A → B, gleicher Output:</b> entlang derselben Isoquante zur neuen, flacheren Tangente. Mehr Arbeit, weniger Energie.</li>
+        <li><b>A → C, gleiche Gesamtkosten:</b> höhere Isoquante erreichbar. Ob dabei mehr oder weniger Energie eingesetzt wird, hängt von der Isoquantenform ab (Fall 1 oder Fall 2).</li>
+      </ul>
+    </div>
+    <figure style="margin:0"><svg id="shift" viewBox="0 0 200 170"></svg><div class="cap">Straßenbau mit q₁ = 50 → 25 €. Grau: alte Kostengerade, blau: neue bei gleichen Kosten.</div></figure>
+  </div>
+  <div class="g2">
+    <div class="box def"><b>Effekte</b> <span style="color:var(--muted)">(Folie 21)</span><ul><li><b>Preiseffekt:</b> der <i>Faktor</i> Arbeit wird <i>relativ</i> billiger</li><li><b>Einkommenseffekt:</b> die <i>Produktion</i> wird <i>insgesamt</i> billiger</li></ul></div>
+    <div class="box key"><b>Folgerungen</b><ul><li>bei <i>gleichem Output</i>: der Arbeitseinsatz <b>steigt</b></li><li>bei <i>konstanten Kosten</i>: Gesamtwirkung bei Mengenvariation <b>unklar</b></li></ul></div>
+  </div>
+  <table>
+    <tr><th>Cobb-Douglas-Beispiel (eigene Rechnung)</th><th style="text-align:right">r₁ Arbeit</th><th style="text-align:right">r₂ Energie</th><th style="text-align:right">x</th><th style="text-align:right">K</th></tr>
+    <tr><td>A · vorher, q₁ = 50</td><td class="n">1,90 h</td><td class="n">474 kWh</td><td class="n">3</td><td class="n">189,74 €</td></tr>
+    <tr><td>B · nachher, gleicher Output</td><td class="n">2,68 h</td><td class="n">335 kWh</td><td class="n">3</td><td class="n">134,16 €</td></tr>
+    <tr><td>C · nachher, gleiche Kosten</td><td class="n">3,79 h</td><td class="n">474 kWh</td><td class="n">4,24</td><td class="n">189,74 €</td></tr>
+  </table>
+  <div class="g2">
+    <div><h2 style="margin-top:0">3 · Kostenfunktion verschiebt sich <span class="sl">Folie 23</span></h2><p>Jede Menge wird billiger: K¹ liegt über K². Im Beispiel sinkt <span class="f">K(x) = 2√(q₁q₂)·x</span> von 63,25·x auf 44,72·x.</p></div>
+    <div class="box"><b>Rationalisierungsinvestitionen</b> <span style="color:var(--muted)">(Folie 22)</span><ul><li>ökonomisch sinnvoll, wenn höhere Arbeitskosten durch niedrigere Kapitalkosten ersetzt werden</li><li>evtl. moralisch angreifbar (Wegfall von Arbeitsplätzen)</li><li>volkswirtschaftliche Wirkung nicht eindeutig (externe Effekte)</li><li>Imagewirkung bei Kunden, Arbeitnehmern</li><li>besonderer Konflikt bei öffentlichen Unternehmen</li></ul></div>
+  </div>
+  <div class="ft"><span>Folien 16–23</span><span>4</span></div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="page" id="s5">
+  <div class="hd"><b>BWL · Kapitel 5 · Produktion</b><span>Lernzettel 5 / 5</span></div>
+  <h1>Kostenbegriffe, Planung und Prüfungscheck</h1>
+  <div class="gw">
+    <div style="display:grid;gap:7px">
+      <h2 style="margin:0">Fixe und variable Kosten <span class="sl">Folie 24</span></h2>
+      <span class="fb" style="text-align:left">K(x) = K<sub>f</sub> + K<sub>v</sub>(x)</span>
+      <p><b>K<sub>f</sub> Fixkosten</b>, genauer: mengen<u><i>un</i></u>abhängige Kosten.<br><b>K<sub>v</sub> variable Kosten</b>: mengenabhängig.</p>
+      <h2 style="margin:4px 0 0">Durchschnitts- und Grenzkosten <span class="sl">Folien 25, 26</span></h2>
+      <table class="mini">
+        <tr><th></th><th>Formel</th><th>im Bild</th><th>wofür?</th></tr>
+        <tr><td><b>DK</b></td><td class="f">K(x) / x</td><td>Steigung des Strahls vom Ursprung</td><td>Wirtschaftlichkeit insgesamt beurteilen</td></tr>
+        <tr><td><b>GK</b></td><td class="f">K′(x)</td><td>Steigung der Tangente</td><td>Entscheidungen über Mengenvariation</td></tr>
+      </table>
+    </div>
+    <figure style="margin:0"><svg id="cost" viewBox="0 0 200 160"></svg><div class="cap">Gesamtkosten K(x) mit Fixkostensockel K<sub>f</sub>. Am Punkt x: <span style="color:#c8410b">rote Tangente: Steigung = Grenzkosten K′(x)</span>, <span style="color:#2451d6">blauer Strahl: Steigung = Durchschnittskosten K(x)/x</span>.</div></figure>
+  </div>
+  <h2>Produktionsplanung im Unternehmensprozess <span class="sl">Folie 27</span></h2>
+  <div class="box"><b>Ist die Black Box bekannt, wenn K(x) berechnet ist?</b> Nein, z. B. zeitliche Abläufe und Lagerhaltung fehlen. Weitere Aspekte:
+    <ul><li>Entscheidung über die <b>Produktqualität</b> (Kap. 4) bestimmt auch die Qualitätsanforderungen in der Produktion.</li>
+    <li><b>Kostenreduktion</b> bringt Risiken mit sich, speziell aus internationalen Lieferketten.</li>
+    <li>Konflikt <b>Serien-/Fließfertigung</b> (auf Vorrat, kostengünstig) vs. <b>Auftragsfertigung</b> (kundenindividuell, eher teurer). Daher sind flexible Produktionstechnologien wichtig.</li></ul></div>
+  <div class="g2">
+    <div><h2 style="margin-top:0">Checkliste: kann ich das? <span class="sl">Folie 28</span></h2>
+      <ul class="chk">
+        <li>Güter, Produktionsfaktoren (Inputs), Produkte (Outputs) erklären</li>
+        <li>Produktionsfunktion und Isoquante definieren, 3 Typen zeichnen</li>
+        <li>MKK grafisch finden und Kostenfunktion berechnen</li>
+        <li>fixe vs. variable Kosten unterscheiden</li>
+        <li>Grenz- und Durchschnittskosten im Bild zeigen</li>
+        <li>Faktoreinsatz optimieren, um Kosten zu minimieren</li>
+        <li>technische Effizienz vs. Minimalkostenkombination abgrenzen</li>
+        <li>Effekte einer Faktorpreisänderung erklären</li>
+      </ul></div>
+    <div><h2 style="margin-top:0">Selbsttest</h2>
+      <ol style="padding-left:18px;display:grid;gap:3px">
+        <li>Warum ist „Auto versichern“ Produktion?</li>
+        <li>Welche Isoquante gehört zu einem festen Einsatzverhältnis?</li>
+        <li>Berechne K(x) für <span class="f">x = √(r₁r₂)</span>, q₁ = 4, q₂ = 9.</li>
+        <li>Lohn sinkt, Output bleibt gleich: was passiert mit dem Arbeitseinsatz?</li>
+        <li>Welche Kostengröße brauchst du für die Frage „eine Einheit mehr produzieren?“</li>
+      </ol>
+      <div class="box ans" style="margin-top:8px"><b>Lösungen:</b> 1 Faktoren (Arbeit, Betriebsmittel) werden in ein anderes Gut, die Dienstleistung Versicherungsschutz, transformiert. 2 Limitational, L-förmig (Typ 1). 3 K(x) = 2·√36·x = 12x. 4 Er steigt (A → B). 5 Grenzkosten K′(x).</div>
+    </div>
+  </div>
+  <div class="ft"><span>Folien 24–28 · eigene Ergänzungen: Zahlenbeispiele, Selbsttest</span><span>5</span></div>
+</section>
+</main>
+
+<script>
+{
+const NS = "http://www.w3.org/2000/svg";
+// math space u,v in [0,U]x[0,V] -> svg box
+function frame(svg, { U = 10, V = 10, x0 = 16, y0, w, h, xl = "r₁", yl = "r₂" }) {
+  const vb = svg.viewBox.baseVal; w ??= vb.width - x0 - 12; y0 ??= vb.height - 14; h ??= y0 - 10;
+  const X = u => x0 + u / U * w, Y = v => y0 - v / V * h;
+  let s = `<defs><marker id="m${svg.id}" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6z" fill="#15171a"/></marker></defs>`;
+  s += `<path d="M${x0} ${y0}H${x0 + w + 6}M${x0} ${y0}V${y0 - h - 6}" stroke="#15171a" stroke-width=".8" fill="none" marker-end="url(#m${svg.id})"/>`;
+  s += `<text x="${x0 + w + 4}" y="${y0 + 11}" text-anchor="end">${xl}</text><text x="${x0 - 4}" y="${y0 - h - 3}" text-anchor="end">${yl}</text>`;
+  const path = (f, a, b, n = 80) => { let d = ""; for (let i = 0; i <= n; i++) { const u = a + (b - a) * i / n, v = f(u); if (v < 0 || v > V * 1.02) continue; d += (d ? "L" : "M") + X(u).toFixed(1) + " " + Y(v).toFixed(1); } return d; };
+  return { X, Y, s, path, add(t) { this.s += t; }, done() { svg.innerHTML = this.s; } };
+}
+const dot = (X, Y, u, v, lab, dx = 4, dy = -4, col = "#15171a") => `<circle cx="${X(u)}" cy="${Y(v)}" r="2.6" fill="${col}"/>` + (lab ? `<text x="${X(u) + dx}" y="${Y(v) + dy}" style="font-weight:700;fill:${col}">${lab}</text>` : "");
+
+/* Typ 1: limitational */
+{ const F = frame(document.getElementById("iso1"), {}); const { X, Y } = F;
+  F.add(`<path d="M${X(0)} ${Y(0)}L${X(9.8)} ${Y(9.8 * .55)}" stroke="#5b6169" stroke-dasharray="4 2 1 2" stroke-width=".7"/>`);
+  [[2.5, 1], [4.5, 2], [6.5, 3]].forEach(([u, x]) => { const v = u * .55;
+    F.add(`<path d="M${X(u)} ${Y(10)}V${Y(v)}H${X(10)}" fill="none" stroke="#2451d6" stroke-width="1.2"/>` + dot(X, Y, u, v) + `<text x="${X(10)}" y="${Y(v) - 3}" text-anchor="end">x = ${x}</text>`); });
+  F.done(); }
+/* Typ 2: perfect substitutes */
+{ const F = frame(document.getElementById("iso2"), {}); const { X, Y } = F;
+  [[5, 3], [7, 4], [9, 5]].forEach(([c, x]) => F.add(`<path d="${F.path(u => c - u * .9, 0, c / .9)}" fill="none" stroke="#2451d6" stroke-width="1.2"/><text transform="translate(${X(c / 1.8)} ${Y(c / 2) - 3}) rotate(${(Math.atan(.9 * (Y(0) - Y(1)) / (X(1) - X(0))) * 180 / Math.PI).toFixed(1)})" text-anchor="middle">x = ${x}</text>`));
+  F.done(); }
+/* Typ 3: general */
+{ const F = frame(document.getElementById("iso3"), {});
+  [1, 2, 3, 4].forEach(x => { const c = x * x; F.add(`<path d="${F.path(u => c / u, c / 10, 10)}" fill="none" stroke="#2451d6" stroke-width="1.2"/>`); });
+  F.add(`<path d="M${F.X(1.3)} ${F.Y(1.3)}L${F.X(5)} ${F.Y(5)}" stroke="#15171a" stroke-width=".8" marker-end="url(#miso3)"/><text x="${F.X(5.1)}" y="${F.Y(5.1)}">x steigt</text>`);
+  F.done(); }
+/* MKK: iso r1*r2 = 9, q1 = 50, q2 = 20 */
+{ const F = frame(document.getElementById("mkk"), { U: 6, V: 12, x0: 18, xl: "r₁ Arbeit (h)", yl: "r₂ Energie (100 kWh)" }); const { X, Y } = F;
+  const a = Math.sqrt(20 / 50) * 3, b = Math.sqrt(50 / 20) * 3, K = 50 * a + 20 * b;
+  F.add(`<path d="${F.path(u => 9 / u, .76, 6)}" fill="none" stroke="#15171a" stroke-width="1.3"/><text x="${X(6)}" y="${Y(1.5) - 4}" text-anchor="end">x = 3</text>`);
+  F.add(`<path d="${F.path(u => (260 - 50 * u) / 20, 0, 5.2)}" fill="none" stroke="#c8410b" stroke-width="1.1" stroke-dasharray="4 3"/>`);
+  F.add(`<path d="${F.path(u => (K - 50 * u) / 20, 0, K / 50)}" fill="none" stroke="#2451d6" stroke-width="1.4"/>`);
+  F.add(dot(X, Y, a, b, "MKK", 5, -2, "#2451d6"));
+  F.done(); }
+/* Factor price change: q1 50 -> 25 */
+{ const F = frame(document.getElementById("shift"), { U: 8, V: 11, x0: 16, xl: "r₁ Arbeit", yl: "r₂ Energie" }); const { X, Y } = F;
+  const K = 189.74, A = [1.897, 4.743], B = [2.683, 3.354], C = [3.795, 4.743], K2 = 134.16;
+  F.add(`<path d="${F.path(u => 9 / u, .84, 8)}" fill="none" stroke="#15171a" stroke-width="1.2"/><text x="${X(8)}" y="${Y(9 / 8) - 4}" text-anchor="end">x = 3</text>`);
+  F.add(`<path d="${F.path(u => 18 / u, 1.7, 8)}" fill="none" stroke="#15171a" stroke-width="1" stroke-dasharray="3 2"/><text x="${X(1.75) + 4}" y="${Y(10.4)}">x = 4,24</text>`);
+  F.add(`<path d="${F.path(u => (K - 50 * u) / 20, 0, K / 50)}" fill="none" stroke="#9aa0a8" stroke-width="1.2"/>`);
+  F.add(`<path d="${F.path(u => (K - 25 * u) / 20, 0, K / 25)}" fill="none" stroke="#2451d6" stroke-width="1.4"/>`);
+  F.add(`<path d="${F.path(u => (K2 - 25 * u) / 20, 0, K2 / 25)}" fill="none" stroke="#2451d6" stroke-width="1" stroke-dasharray="5 3"/>`);
+  F.add(dot(X, Y, ...A, "A", -11, -3) + dot(X, Y, ...B, "B", 3, 11, "#2451d6") + dot(X, Y, ...C, "C", 4, -5, "#2451d6"));
+  F.done(); }
+/* Cost curve with GK and DK */
+{ const F = frame(document.getElementById("cost"), { U: 10, V: 26, x0: 22, xl: "x (Stück)", yl: "K" }); const { X, Y } = F;
+  const K = x => 2 + .3 * x + .02 * x ** 3, x0 = 7, k0 = K(x0), gk = .3 + .06 * x0 * x0;
+  F.add(`<path d="M${X(0)} ${Y(2)}H${X(10)}" stroke="#5b6169" stroke-dasharray="3 2" stroke-width=".7"/><text x="${X(9.9)}" y="${Y(2) - 3}" text-anchor="end" style="fill:#5b6169">K<tspan baseline-shift="sub" font-size="7">f</tspan></text>`);
+  F.add(`<path d="${F.path(u => k0 + gk * (u - x0), 5.2, 8.6)}" stroke="#c8410b" stroke-dasharray="4 2" stroke-width="1.1" fill="none"/>`);
+  F.add(`<path d="${F.path(u => k0 / x0 * u, 0, 9.6)}" stroke="#2451d6" stroke-width="1.1" fill="none"/>`);
+  F.add(`<path d="${F.path(K, 0, 10)}" fill="none" stroke="#15171a" stroke-width="1.6"/><path d="M${X(x0)} ${Y(0)}V${Y(k0)}" stroke="#5b6169" stroke-dasharray="2 2" stroke-width=".6"/><text x="${X(x0)}" y="${Y(0) + 10}" text-anchor="middle">x</text>`);
+  F.add(dot(X, Y, x0, k0));
+  F.done(); }
+
+/* fit pages to narrow screens; print button only outside a frame */
+const fit = () => { const k = Math.min(1, (innerWidth - 16) / 794); document.querySelectorAll(".page").forEach(p => p.style.zoom = k < 1 ? k : ""); };
+addEventListener("resize", fit); fit();
+if (window.self === window.top) { const b = document.getElementById("pr"); b.hidden = false; b.onclick = () => window.print(); }
+}
+</script>
+</body>
+</html>

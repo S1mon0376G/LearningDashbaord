@@ -157,6 +157,7 @@ body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) a
   <h2>Dates <button class="btn" id="sExam" style="min-height:30px;font-size:13px">+ Add</button></h2>
   <div id="examSide"></div>
   <div class="groups"><h2>Sections</h2><ul class="glist" id="gList"></ul></div>
+  <div style="margin-top:22px"><h2>Lernzettel</h2><ul class="glist" id="kList"></ul></div>
 </aside>
 
 <div id="toast" hidden></div>
@@ -167,6 +168,8 @@ body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) a
 const A4 = 297 / 210, SHEET_W = 420;
 const NOTE_COLORS = ["yellow", "blue", "green", "pink"];
 const KINDS = [["exam", "Exam"], ["deadline", "Deadline / hand-in"], ["appt", "Appointment"]];
+const KITS = [{ id: "bwl5", title: "BWL · Kap. 5 Produktion", href: "lernzettel-kap5-produktion.html",
+  pages: ["Grundbegriffe", "Produktionsfunktion & Isoquanten", "Kosten & MKK", "Lohn ändert sich", "Kostenbegriffe & Check"] }];
 const kindOf = it => it.kind || "exam", kindLabel = it => ({ exam: "Exam", deadline: "Deadline", appt: "Appointment" })[kindOf(it)];
 const $ = id => document.getElementById(id);
 const vp = $("vp"), world = $("world");
@@ -199,7 +202,7 @@ async function storeBlob(blob) {
   if (assets) { const r = await assets.upload(blob); return { asset: r.id }; }
   const key = uid(); await idb.put(key, blob); return { local: key };
 }
-function srcOf(it) { return it.asset ? "/_blob/" + encodeURIComponent(it.asset) : it.local ? (localUrls.get(it.local) ?? (localUrl(it.local), "")) : ""; }
+function srcOf(it) { return it.src ? it.src : it.asset ? "/_blob/" + encodeURIComponent(it.asset) : it.local ? (localUrls.get(it.local) ?? (localUrl(it.local), "")) : ""; }
 
 async function connect() {
   status("This browser");
@@ -318,7 +321,19 @@ function renderSide() {
   h += `<ul class="elist">${up.filter(e => e !== nx).map(row).join("")}${past.map(row).join("")}</ul>`;
   $("examSide").innerHTML = h;
   const groups = [...items.values()].filter(i => i.type === "group").sort((a, b) => a.y - b.y || a.x - b.x);
+  renderKits();
   $("gList").innerHTML = groups.length ? groups.map(g => `<li><button data-go="${esc(g.id)}">${esc(g.title)}<span>${esc(summary(inside(g)))}</span></button></li>`).join("") : `<li class="muted">Sections group sheets per course. Moving a section moves everything in it.</li>`;
+}
+function renderKits() {
+  $("kList").innerHTML = KITS.map(k => { const g = [...items.values()].find(i => i.kit === k.id);
+    return `<li><button ${g ? `data-go="${esc(g.id)}"` : `data-kit="${esc(k.id)}"`}>${esc(k.title)}<span>${g ? "show" : `+ add ${k.pages.length} sheets`}</span></button></li>`; }).join("");
+}
+function addKit(k) {
+  const all = bounds([...items.values()]), x0 = all ? all.x : 0, y0 = all ? all.y + all.h + 160 : 0, h = Math.round(SHEET_W * A4);
+  const g = add({ type: "group", kit: k.id, title: k.title, x: x0, y: y0, w: 40 + k.pages.length * (SHEET_W + 40), h: 70 + h + 40, z: 0 });
+  k.pages.forEach((t, i) => add({ type: "sheet", title: `${i + 1} · ${t}`, src: k.href.replace(/[^/]+$/, "") + `lernzettel/${k.href.replace(/^lernzettel-|\.html$/g, "")}-${i + 1}.jpg`, href: k.href, x: x0 + 40 + i * (SHEET_W + 40), y: y0 + 70, w: SHEET_W, h }));
+  sel = g.id; render(); flyTo({ x: g.x, y: g.y - 50, w: g.w, h: g.h + 50 }, 30);
+  toast(`${k.pages.length} Lernzettel added. Double-click a sheet to zoom in, or "Open page" to read and print it.`);
 }
 function summary(list) { const c = {}; list.forEach(i => c[i.type] = (c[i.type] || 0) + 1);
   const out = [["sheet", "sheet"], ["exam", "date"], ["note", "note"]].filter(([k]) => c[k]).map(([k, w]) => `${c[k]} ${w}${c[k] > 1 ? "s" : ""}`);
@@ -326,7 +341,7 @@ function summary(list) { const c = {}; list.forEach(i => c[i.type] = (c[i.type] 
 function placeSelbar() {
   const b = $("selbar"), it = sel && items.get(sel);
   if (!it || editing) { b.hidden = true; return; }
-  const acts = [[ "edit", it.type === "sheet" || it.type === "group" ? "Rename" : "Edit"], it.type === "note" ? ["color", "Colour"] : null, it.type === "group" ? ["tidy", "Tidy"] : null, ["zoom", "Zoom to"], ["front", "To front"], ["del", "Delete"]].filter(Boolean);
+  const acts = [[ "edit", it.type === "sheet" || it.type === "group" ? "Rename" : "Edit"], it.type === "note" ? ["color", "Colour"] : null, it.type === "group" ? ["tidy", "Tidy"] : null, it.href ? ["open", "Open page"] : null, ["zoom", "Zoom to"], ["front", "To front"], ["del", "Delete"]].filter(Boolean);
   b.innerHTML = acts.map(([a, l]) => `<button class="btn" data-act="${a}">${l}</button>`).join("");
   b.hidden = false;
   const x = view.x + it.x * view.s, y = view.y + it.y * view.s - 46 - (it.type === "sheet" || it.type === "group" ? 30 : 0);
@@ -649,9 +664,10 @@ $("bOut").onclick = () => zoomAt(vp.clientWidth / 2, vp.clientHeight / 2, 0.8);
 $("selbar").addEventListener("click", e => { const a = e.target.closest("[data-act]")?.dataset.act, it = items.get(sel); if (!a || !it) return;
   if (a === "edit") editItem(it); else if (a === "del") del(it); else if (a === "front") { it.z = maxZ() + 1; render(); save([it]); }
   else if (a === "tidy") tidy(it);
+  else if (a === "open") location.href = it.href;
   else if (a === "zoom") flyTo({ x: it.x, y: it.y - 40, w: it.w, h: it.h + 40 }, 24);
   else if (a === "color") { it.color = NOTE_COLORS[(NOTE_COLORS.indexOf(it.color) + 1) % 4]; render(); save([it]); } });
-document.querySelector(".side").addEventListener("click", e => { const id = e.target.closest("[data-go]")?.dataset.go, it = id && items.get(id); if (it) { sel = it.id; render(); flyTo({ x: it.x, y: it.y - 50, w: it.w, h: it.h + 50 }, it.type === "group" ? 30 : 120); } });
+document.querySelector(".side").addEventListener("click", e => { const kid = e.target.closest("[data-kit]")?.dataset.kit; if (kid) { addKit(KITS.find(k => k.id === kid)); return; } const id = e.target.closest("[data-go]")?.dataset.go, it = id && items.get(id); if (it) { sel = it.id; render(); flyTo({ x: it.x, y: it.y - 50, w: it.w, h: it.h + 50 }, it.type === "group" ? 30 : 120); } });
 document.addEventListener("keydown", e => {
   if (e.target.closest("input,textarea") || !$("modal").hidden) { if (e.key === "Escape" && editing) commitEdit(); return; }
   const it = items.get(sel);
