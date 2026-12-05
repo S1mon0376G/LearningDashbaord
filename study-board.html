@@ -22,7 +22,13 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{background:var(--desk);color:var(--ink);font:15px/1.45 "Hanken Grotesk",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"bar bar" "board side"}
+body{background:var(--desk);color:var(--ink);font:15px/1.45 "Hanken Grotesk",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"bar bar" "boards side" "board side"}
+.boards{grid-area:boards;display:flex;gap:2px;padding:0 max(12px,env(safe-area-inset-left,0px));background:var(--panel);border-bottom:1px solid var(--rule);overflow-x:auto;scrollbar-width:none}
+.boards button{flex:none;border:0;background:none;padding:9px 12px 8px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;display:inline-flex;gap:6px;align-items:baseline}
+.boards button:hover{color:var(--ink)}
+.boards button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.boards button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.boards small{font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit}
 .bar{grid-area:bar;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));padding-top:calc(8px + env(safe-area-inset-top,0px));background:var(--panel);border-bottom:1px solid var(--rule);z-index:5}
 .bar h1{font-size:18px;font-weight:800;letter-spacing:-.01em;margin:0 10px 0 0;white-space:nowrap}
@@ -141,7 +147,7 @@ button{font:inherit;color:inherit}
 @media(max-width:700px){.scan .cols{grid-template-columns:minmax(0,1fr)}.scan .prev canvas{max-height:22dvh;width:auto;margin:auto}}
 #modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
 @media(max-width:760px){
-body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"bar" "board" "side"}
+body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"bar" "boards" "board" "side"}
 .side{border-left:0;border-top:1px solid var(--rule);max-height:42vh;padding-top:10px}
 .side .groups,.hint,#mini,.bar .lbl,.status,#bIn,#bOut,.zoomv{display:none}
 .next{padding:10px 12px;margin-bottom:6px}.next .big{font-size:30px}
@@ -165,11 +171,13 @@ body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) a
   <input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
 </header>
 
+<nav class="boards" id="boards" role="tablist" aria-label="Module"></nav>
+
 <main id="vp" aria-label="Study board. Drag to pan, scroll or pinch to zoom.">
   <div id="world"></div>
   <div id="selbar" hidden></div>
   <div id="empty" hidden><div class="box">
-    <h2>Lay out your semester</h2>
+    <h2 id="emptyH">Lay out your semester</h2>
     <p>Scan your A4 notes and exercise sheets with your phone, drop the photos or PDFs here. Each photo is straightened to A4 and cleaned up, then you arrange the sheets in sections per course. Pin exams, deadlines and appointments beside them.</p>
     <div class="row"><button class="btn primary" id="eScan">Add scans</button><button class="btn" id="eExam">Add date</button><button class="btn" id="eDemo">Load example board</button></div>
   </div></div>
@@ -194,10 +202,22 @@ body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) a
 const A4 = 297 / 210, SHEET_W = 420;
 const NOTE_COLORS = ["yellow", "blue", "green", "pink"];
 const KINDS = [["exam", "Klausur"], ["appt", "Termin"], ["deadline", "Abgabe (einmalig)"]];
-const KITS = [{ id: "bwl5", title: "BWL · Kap. 5 Produktion", href: "lernzettel-kap5-produktion.html",
-  pages: ["Grundbegriffe", "Produktionsfunktion & Isoquanten", "Kosten & MKK", "Lohn ändert sich", "Kostenbegriffe & Check"] }];
-const onBoard = it => it.type === "sheet" || it.type === "note" || it.type === "group";
+const BOARDS = [["info", "Informatik"], ["mathe", "Mathe"], ["bwl", "BWL"], ["wi", "Wirtschaftsinformatik"], ["fi", "Finanz & Investment"]];
+const KITS = [
+  { id: "bwl1", board: "bwl", title: "BWL · Kap. 1 Appetithappen", href: "lernzettel-kap1-appetithappen.html", pages: ["Grundbegriffe & ökonomisches Prinzip", "Rentabilität & Liquidität"] },
+  { id: "bwl2", board: "bwl", title: "BWL · Kap. 2 Fragen & Modelle", href: "lernzettel-kap2-modelle.html", pages: ["Modelle", "Modellarten an Beispielen", "Gefangenendilemma & Methoden"] },
+  { id: "bwl3", board: "bwl", title: "BWL · Kap. 3 Planung", href: "lernzettel-kap3-planung.html", pages: ["Planung & Planungsprozess", "Arten & Unternehmensprozess", "Prognosen", "Herausforderungen & Fehler"] },
+  { id: "bwl4", board: "bwl", title: "BWL · Kap. 4 Absatz", href: "lernzettel-kap4-absatz.html", pages: ["Absatz & Marketing", "Marketing-Mix", "Preiselastizität", "Konsumentenrente", "Marktforschung & PLC"] },
+  { id: "bwl5", board: "bwl", title: "BWL · Kap. 5 Produktion", href: "lernzettel-kap5-produktion.html", pages: ["Grundbegriffe", "Produktionsfunktion & Isoquanten", "Kosten & MKK", "Lohn ändert sich", "Kostenbegriffe & Check"] }];
+const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+const boardName = b => (BOARDS.find(x => x[0] === b) || BOARDS[2])[1];
+let cur = (() => { const h = (location.hash.match(/b=([a-z]+)/) || [])[1], l = ls("studyboard.board"); return [h, l].find(b => BOARDS.some(x => x[0] === b)) || "bwl"; })();
+const viewBy = (() => { try { return JSON.parse(ls("studyboard.views")) || {}; } catch (e) { return {}; } })();
+const boardOf = it => it.board || "bwl";
+const isCanvas = it => it.type === "sheet" || it.type === "note" || it.type === "group";
+const onBoard = it => isCanvas(it) && boardOf(it) === cur;
 const boardItems = () => [...items.values()].filter(onBoard);
+const itemsOf = b => [...items.values()].filter(it => isCanvas(it) && boardOf(it) === b);
 const PEN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M11 2.5l2.5 2.5L6 12.5H3.5V10z"/></svg>';
 const kindOf = it => it.kind || "exam", kindLabel = it => ({ exam: "Klausur", deadline: "Abgabe", appt: "Termin" })[kindOf(it)];
 const $ = id => document.getElementById(id);
@@ -235,20 +255,21 @@ function srcOf(it) { return it.src ? it.src : it.asset ? "/_blob/" + encodeURICo
 
 async function connect() {
   status("This browser");
-  if (!window.claude?.use) { loadLocal(); seed(); render(); fitAll(false); return; }
+  if (!window.claude?.use) { loadLocal(); start(); return; }
   status("Connecting…");
   const [d, a] = await Promise.all([claude.use("db").catch(() => null), claude.use("assets").catch(() => null)]);
   assets = a;
-  if (!d) { status("Saved in this browser"); loadLocal(); seed(); render(); fitAll(false); return; }
+  if (!d) { status("Saved in this browser"); loadLocal(); start(); return; }
   db = d; col = db.collection("board"); mode = "db"; status("Saved to your board");
   let first = true; const timer = setTimeout(() => { if (first) status("Still loading…"); }, 10000);
   col.onSnapshot(snap => {
     clearTimeout(timer);
     const m = new Map();
     snap.docs.forEach(doc => { const v = { id: doc.id, ...doc.data() }; m.set(doc.id, dragIds.has(doc.id) && items.has(doc.id) ? items.get(doc.id) : v); });
-    items = m; render(); if (first) { first = false; seed(); fitAll(false); }
+    items = m; render(); if (first) { first = false; start(); }
   }, e => { clearTimeout(timer); status("Offline: " + (e?.code || "error")); });
 }
+function start() { seed(); autoPlace(); render(); if (viewBy[cur]) { Object.assign(view, viewBy[cur]); apply(); } else fitAll(false); }
 function status(t) { $("status").textContent = t; }
 
 /* ---------- view ---------- */
@@ -348,7 +369,8 @@ function render() {
   });
   for (const [id, el] of els) if (!seen.has(id)) { el.remove(); els.delete(id); }
   if (sel && !items.has(sel)) sel = null;
-  $("empty").hidden = boardItems().length > 0;
+  $("empty").hidden = boardItems().length > 0; $("emptyH").textContent = `${boardName(cur)}: noch leer`;
+  renderBoards();
   renderSide(); placeSelbar(); drawMini();
 }
 let tab = (() => { try { return localStorage.getItem("studyboard.tab") || "kl"; } catch (e) { return "kl"; } })();
@@ -418,15 +440,46 @@ function seed() {
   [["Mathe", 1], ["Informatik", 1], ["Wi", 1], ["Lineare Algebra", 2]].forEach(([title, every]) => add({ type: "series", title, every, anchor: a, done: [] }));
 }
 function renderKits() {
-  $("kList").innerHTML = KITS.map(k => { const g = [...items.values()].find(i => i.kit === k.id);
-    return `<li><button ${g ? `data-go="${esc(g.id)}"` : `data-kit="${esc(k.id)}"`}>${esc(k.title)}<span>${g ? "show" : `+ add ${k.pages.length} sheets`}</span></button></li>`; }).join("");
+  const ks = KITS.filter(k => k.board === cur);
+  $("kList").innerHTML = ks.length ? ks.map(k => { const g = [...items.values()].find(i => i.kit === k.id);
+    return `<li><button ${g ? `data-go="${esc(g.id)}"` : `data-kit="${esc(k.id)}"`}>${esc(k.title)}<span>${g ? "anzeigen" : `+ ${k.pages.length} Blätter hinzufügen`}</span></button></li>`; }).join("") : `<li class="muted">Für ${esc(boardName(cur))} gibt es noch keine fertigen Lernzettel. Schick mir die Folien, dann landen sie hier.</li>`;
+}
+function placeKit(k) {
+  const b = k.board || cur, all = bounds(itemsOf(b)), x0 = all ? all.x : 0, y0 = all ? all.y + all.h + 160 : 0, h = Math.round(SHEET_W * A4);
+  const g = add({ type: "group", board: b, kit: k.id, title: k.title, x: x0, y: y0, w: 40 + k.pages.length * (SHEET_W + 40), h: 70 + h + 40, z: 0 });
+  k.pages.forEach((t, i) => add({ type: "sheet", board: b, title: `${i + 1} · ${t}`, src: k.href.replace(/[^/]+$/, "") + `lernzettel/${k.href.replace(/^lernzettel-|\.html$/g, "")}-${i + 1}.jpg`, href: k.href, x: x0 + 40 + i * (SHEET_W + 40), y: y0 + 70, w: SHEET_W, h }));
+  const m = items.get("meta"); if (m) { m.placed = [...new Set([...(m.placed || []), k.id])]; save([m]); }
+  return g;
+}
+/* new Lernzettel land on their module board once; deleting them keeps them gone */
+function autoPlace() {
+  const m = items.get("meta"); if (!m) return; const placed = new Set(m.placed || []), n0 = placed.size;
+  KITS.forEach(k => { if (placed.has(k.id)) return; if ([...items.values()].some(i => i.kit === k.id)) { placed.add(k.id); return; } placeKit(k); placed.add(k.id); });
+  if (placed.size !== n0 || !m.placed) { m.placed = [...placed]; save([m]); render(); }
+}
+function setBoard(b, animate = true) {
+  if (b === cur) return; viewBy[cur] = { ...view }; ls("studyboard.views", JSON.stringify(viewBy));
+  cur = b; ls("studyboard.board", b); try { history.replaceState(null, "", "#b=" + b); } catch (e) {}
+  sel = null; editing = null; render();
+  if (viewBy[b]) { Object.assign(view, viewBy[b]); apply(); } else fitAll(false);
+  $("boards").querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+function renderBoards() {
+  const c = {}; for (const it of items.values()) if (it.type === "sheet") c[boardOf(it)] = (c[boardOf(it)] || 0) + 1;
+  const h = BOARDS.map(([id, n]) => `<button role="tab" data-board="${id}" aria-selected="${id === cur}">${esc(n)}${c[id] ? `<small>${c[id]}</small>` : ""}</button>`).join("");
+  const el = $("boards"); if (el._h !== h) { el.innerHTML = h; el._h = h; }
+}
+function moveToBoard(it, b) {
+  const list = it.type === "group" ? [it, ...inside(it)] : [it], all = bounds(itemsOf(b)), own = bounds(list);
+  const dx = all ? all.x - own.x : 0, dy = all ? all.y + all.h + 160 - own.y - 40 : 0;
+  list.forEach(i => { i.board = b; i.x += dx; i.y += dy; });
+  sel = null; render(); save(list);
+  toast(`Nach ${boardName(b)} verschoben`, "Hinwechseln", () => setBoard(b));
 }
 function addKit(k) {
-  const all = bounds(boardItems()), x0 = all ? all.x : 0, y0 = all ? all.y + all.h + 160 : 0, h = Math.round(SHEET_W * A4);
-  const g = add({ type: "group", kit: k.id, title: k.title, x: x0, y: y0, w: 40 + k.pages.length * (SHEET_W + 40), h: 70 + h + 40, z: 0 });
-  k.pages.forEach((t, i) => add({ type: "sheet", title: `${i + 1} · ${t}`, src: k.href.replace(/[^/]+$/, "") + `lernzettel/${k.href.replace(/^lernzettel-|\.html$/g, "")}-${i + 1}.jpg`, href: k.href, x: x0 + 40 + i * (SHEET_W + 40), y: y0 + 70, w: SHEET_W, h }));
+  const g = placeKit(k); if (g.board !== cur) setBoard(g.board, false);
   sel = g.id; render(); flyTo({ x: g.x, y: g.y - 50, w: g.w, h: g.h + 50 }, 30);
-  toast(`${k.pages.length} Lernzettel added. Double-click a sheet to zoom in, or "Open page" to read and print it.`);
+  toast(`${k.pages.length} Lernzettel hinzugefügt. Doppelklick auf ein Blatt zoomt hinein, „Open page“ öffnet es zum Lesen und Drucken.`);
 }
 function summary(list) { const c = {}; list.forEach(i => c[i.type] = (c[i.type] || 0) + 1);
   const out = [["sheet", "sheet"], ["exam", "date"], ["note", "note"]].filter(([k]) => c[k]).map(([k, w]) => `${c[k]} ${w}${c[k] > 1 ? "s" : ""}`);
@@ -434,7 +487,7 @@ function summary(list) { const c = {}; list.forEach(i => c[i.type] = (c[i.type] 
 function placeSelbar() {
   const b = $("selbar"), it = sel && items.get(sel);
   if (!it || !onBoard(it) || editing) { b.hidden = true; return; }
-  const acts = [[ "edit", it.type === "sheet" || it.type === "group" ? "Rename" : "Edit"], it.type === "note" ? ["color", "Colour"] : null, it.type === "group" ? ["tidy", "Tidy"] : null, it.href ? ["open", "Open page"] : null, ["zoom", "Zoom to"], ["front", "To front"], ["del", "Delete"]].filter(Boolean);
+  const acts = [[ "edit", it.type === "sheet" || it.type === "group" ? "Rename" : "Edit"], it.type === "note" ? ["color", "Colour"] : null, it.type === "group" ? ["tidy", "Tidy"] : null, it.href ? ["open", "Open page"] : null, ["move", "Modul…"], ["zoom", "Zoom to"], ["front", "To front"], ["del", "Delete"]].filter(Boolean);
   b.innerHTML = acts.map(([a, l]) => `<button class="btn" data-act="${a}">${l}</button>`).join("");
   b.hidden = false;
   const x = view.x + it.x * view.s, y = view.y + it.y * view.s - 46 - (it.type === "sheet" || it.type === "group" ? 30 : 0);
@@ -444,7 +497,7 @@ function placeSelbar() {
 
 /* ---------- create / edit ---------- */
 const maxZ = () => Math.max(0, ...[...items.values()].map(i => i.z || 0));
-function add(it) { it.id ??= uid(); it.z ??= maxZ() + 1; items.set(it.id, it); render(); save([it]); return it; }
+function add(it) { if (isCanvas(it)) it.board ??= cur; it.id ??= uid(); it.z ??= maxZ() + 1; items.set(it.id, it); render(); save([it]); return it; }
 function inside(g) { return boardItems().filter(i => i !== g && i.type !== "group" ? (i.x + i.w / 2 > g.x && i.x + i.w / 2 < g.x + g.w && i.y + i.h / 2 > g.y && i.y + i.h / 2 < g.y + g.h) : false); }
 function newNote(at = viewCenter()) { const it = add({ type: "note", x: at.x - 150, y: at.y - 90, w: 300, h: 180, text: "", color: NOTE_COLORS[items.size % 4] }); sel = it.id; editing = it.id; render(); }
 function newGroup() { const c = viewCenter(), r = vp.getBoundingClientRect(); const w = Math.min(1400, r.width * .7 / view.s), h = Math.min(800, r.height * .6 / view.s);
@@ -758,9 +811,13 @@ $("bOut").onclick = () => zoomAt(vp.clientWidth / 2, vp.clientHeight / 2, 0.8);
 $("selbar").addEventListener("click", e => { const a = e.target.closest("[data-act]")?.dataset.act, it = items.get(sel); if (!a || !it) return;
   if (a === "edit") editItem(it); else if (a === "del") del(it); else if (a === "front") { it.z = maxZ() + 1; render(); save([it]); }
   else if (a === "tidy") tidy(it);
+  else if (a === "move") form(it.type === "group" ? "Abschnitt verschieben" : "Verschieben", [["board", "In welches Modul?", "select", BOARDS.filter(x => x[0] !== cur)]], {}, v => moveToBoard(it, v.board));
   else if (a === "open") location.href = it.href;
   else if (a === "zoom") flyTo({ x: it.x, y: it.y - 40, w: it.w, h: it.h + 40 }, 24);
   else if (a === "color") { it.color = NOTE_COLORS[(NOTE_COLORS.indexOf(it.color) + 1) % 4]; render(); save([it]); } });
+$("boards").addEventListener("click", e => { const b = e.target.closest("[data-board]"); if (b) setBoard(b.dataset.board); });
+addEventListener("hashchange", () => { const h = (location.hash.match(/b=([a-z]+)/) || [])[1]; if (h && BOARDS.some(x => x[0] === h)) setBoard(h); });
+addEventListener("pagehide", () => { viewBy[cur] = { ...view }; ls("studyboard.views", JSON.stringify(viewBy)); });
 document.querySelector(".side").addEventListener("click", e => {
   const t = e.target.closest("[data-tab],[data-kit],[data-edit],[data-act],[data-go]"); if (!t) return; const d = t.dataset;
   if (d.tab) setTab(d.tab);
@@ -770,7 +827,7 @@ document.querySelector(".side").addEventListener("click", e => {
   else if (d.act === "newDeadline") examForm(null, "deadline");
   else if (d.act === "newExam") examForm(null, "exam");
   else if (d.act === "newAppt") examForm(null, "appt");
-  else if (d.go) { const it = items.get(d.go); if (it) { sel = it.id; render(); flyTo({ x: it.x, y: it.y - 50, w: it.w, h: it.h + 50 }, it.type === "group" ? 30 : 120); } }
+  else if (d.go) { const it = items.get(d.go); if (it) { if (isCanvas(it) && boardOf(it) !== cur) setBoard(boardOf(it), false); sel = it.id; render(); flyTo({ x: it.x, y: it.y - 50, w: it.w, h: it.h + 50 }, it.type === "group" ? 30 : 120); } }
 });
 document.querySelector(".side").addEventListener("change", e => {
   const k = e.target.dataset?.done; if (!k) return; const [id, d] = k.split("|"), it = items.get(id); if (!it) return;
@@ -785,6 +842,7 @@ document.addEventListener("keydown", e => {
   if ((e.key === "Delete" || e.key === "Backspace") && it) { e.preventDefault(); del(it); }
   else if (e.key === "Escape") { sel = null; render(); }
   else if (e.key === "f" || e.key === "F") fitAll();
+  else if (e.key >= "1" && e.key <= "5" && !e.ctrlKey && !e.metaKey && !e.altKey) setBoard(BOARDS[+e.key - 1][0]);
   else if (e.key === "+" || e.key === "=") $("bIn").click();
   else if (e.key === "-") $("bOut").click();
   else if (e.key === "Enter" && it) editItem(it);
