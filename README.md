@@ -4,6 +4,7 @@
 - `lernzettel-kap1-appetithappen.html`, `lernzettel-kap2-modelle.html`, `lernzettel-kap3-planung.html`, `lernzettel-kap4-absatz.html`: Lernzettel zu BWL Kapitel 1–4 (2, 3, 4 und 5 Seiten) mit Grafiken, Checkliste und Selbsttest. In Kapitel 4 sind die auf den Folien leeren Rechnungen (Elastizität, Konsumentenrente, Mediaplanung) als „eigene Rechnung“ ergänzt. Gemeinsames Layout in `lernzettel/lz.css` und `lernzettel/lz.js`. Alle BWL-Lernzettel liegen automatisch auf dem BWL-Board.
 - `lernzettel-kap5-produktion.html`: 5 Lernzettel (A4, druckbar) zu BWL Kapitel 5 Produktion: Grundbegriffe, Isoquanten, Minimalkostenkombination mit Rechenweg, Faktorpreisänderung, Kostenbegriffe, Checkliste und Selbsttest. Die Bilder in `lernzettel/` lassen sich im Study Board über „Lernzettel“ in der Seitenleiste als Abschnitt hinzufügen.
 - `aufgabe16-lernkarten.html`: Konzeptkarten zu Blatt 6, Aufgabe 16 (Informatik I, Kapitel 5 ADT Listen). Jede Karte zeigt ein Bild, einen einfachen Satz, die Foliennummer, ein Mini-Beispiel und wofür man das Konzept in Aufgabe 16 braucht.
+- `uebungen-kap4-5-10.html`: 22 interaktive Rechenaufgaben zu BWL Kap. 4 (Elastizität, Konsumentenrente, Preisdifferenzierung, Mediaplanung), Kap. 5 (Cobb-Douglas, Minimalkostenkombination, Kostenbegriffe) und Kap. 10 (ESt-Tarif 2025, Verrechnungspreise, Tax Shield, USt). Mit Eingabeprüfung, Tipp und Lösungsweg.
 - `analytics-dashboard.html`: Web-Analytics-Übersicht.
 
 Zum Ansehen die HTML-Datei im Browser öffnen.

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rechenübungen BWL Kap. 4, 5, 10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a tutor's exercise sheet: short scenario, then compute
+   COLOUR white cards, ink blue structure, orange hints, green when right
+   TYPE Hanken Grotesk, Cambria Math for formulas */
+:root{color-scheme:light;--ink:#15171a;--muted:#5b6169;--rule:#d8dbe0;--blue:#2451d6;--blueBg:#eef2ff;--org:#c8410b;--orgBg:#fff3ec;--green:#1d7a4a;--greenBg:#eaf6ef;--red:#b42318;--redBg:#fdecea;--desk:#e6e8eb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif}
+.top{position:sticky;top:0;z-index:5;background:rgb(230 232 235/.95);backdrop-filter:blur(6px);display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--rule)}
+.top a,.top button{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:#fff;border:1px solid var(--rule);border-radius:8px;padding:7px 12px;text-decoration:none;cursor:pointer}
+.top button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.prog{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{width:120px;height:6px;border-radius:3px;background:#fff;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:6px}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+main{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:30px;line-height:1.1;letter-spacing:-.02em;margin:6px 0 4px;font-weight:800}
+.lead{color:var(--muted);margin:0 0 14px}
+.howto{background:#fff;border-radius:10px;padding:10px 14px;font-size:14px;color:var(--muted);margin-bottom:18px}
+.howto b{color:var(--ink)}
+h2.ch{font-size:20px;margin:28px 0 10px;font-weight:800;display:flex;align-items:baseline;gap:10px}
+h2.ch span{font-size:13px;color:var(--muted);font-weight:500}
+.task{background:#fff;border-radius:12px;box-shadow:0 1px 2px rgb(0 0 0/.08);padding:14px 16px;margin:0 0 14px}
+.th{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.th h3{margin:0;font-size:17px;font-weight:800}
+.th .meta{font-size:12px;color:var(--muted)}
+.lvl{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.l1{background:var(--greenBg);color:var(--green)}.l2{background:var(--blueBg);color:var(--blue)}.l3{background:var(--orgBg);color:var(--org)}
+.sc{margin:8px 0 10px}
+.f{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:16px;white-space:nowrap}
+.fb{display:block;text-align:center;font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:17px;margin:6px 0}
+table{border-collapse:collapse;font-size:14px;margin:6px 0}
+th,td{text-align:left;padding:3px 10px 3px 0;border-bottom:1px solid var(--rule)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.parts{display:grid;gap:8px}
+.part{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center}
+.part .lt{font-weight:800;color:var(--muted)}
+.part label{line-height:1.35}
+.inp{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.inp input{width:120px;font:inherit;font-variant-numeric:tabular-nums;text-align:right;padding:5px 8px;border:1.5px solid var(--rule);border-radius:7px}
+.inp input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.inp .u{font-size:13px;color:var(--muted);width:40px}
+.part.ok input{border-color:var(--green);background:var(--greenBg)}
+.part.no input{border-color:var(--red);background:var(--redBg)}
+.st{grid-column:2/4;font-size:13px;margin-top:-4px}
+.part.ok .st{color:var(--green)}.part.no .st{color:var(--red)}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.acts button{font:inherit;font-size:13.5px;font-weight:600;border-radius:7px;padding:6px 12px;cursor:pointer;border:1px solid var(--rule);background:#fff;color:var(--ink)}
+.acts .chk{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hint{background:var(--orgBg);border-left:4px solid var(--org);border-radius:4px;padding:8px 12px;margin-top:10px;font-size:14px}
+.sol{background:var(--blueBg);border-left:4px solid var(--blue);border-radius:4px;padding:8px 12px;margin-top:10px;font-size:14px}
+.sol ol{margin:4px 0;padding-left:20px}.sol li{margin:3px 0}
+.sol .take{margin-top:6px;font-weight:600}
+.task.done{box-shadow:0 0 0 2px var(--green)}
+.hide{display:none}
+@media (max-width:620px){.part{grid-template-columns:20px 1fr}.inp{grid-column:2;justify-content:flex-start}.st{grid-column:2}h1{font-size:25px}}
+@media print{.top,.acts,.howto{display:none}body{background:#fff}.task{box-shadow:none;border:1px solid var(--rule);break-inside:avoid}.hint,.sol{display:none!important}}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="study-board.html" onclick="if(history.length>1){history.back();return false}">← Study Board</a>
+  <button data-f="all" aria-pressed="true">Alle</button>
+  <button data-f="k4" aria-pressed="false">Kap. 4 Absatz</button>
+  <button data-f="k5" aria-pressed="false">Kap. 5 Produktion</button>
+  <button data-f="k10" aria-pressed="false">Kap. 10 Steuern</button>
+  <span class="prog"><span id="pc">0</span> / <span id="pt">0</span> richtig<span class="bar"><i id="pb"></i></span></span>
+  <button id="reset" title="Alle Eingaben löschen">Zurücksetzen</button>
+</div>
+<main>
+  <h1>Rechenübungen: Absatz, Produktion, Steuern</h1>
+  <p class="lead">Neue Zahlen, gleiche Methoden wie in der Vorlesung. Kein Auswendiglernen, nur rechnen.</p>
+  <div class="howto"><b>So geht's:</b> Ergebnis eintippen (Komma oder Punkt, ohne Einheit) und <b>Prüfen</b>. Kleine Rundungsabweichungen werden akzeptiert. Erst den <b>Tipp</b> nehmen, den <b>Lösungsweg</b> nur zum Abgleichen. Prozentwerte als Zahl eingeben (21,5 statt 0,215). Eingaben bleiben im Browser gespeichert.</div>
+  <div id="list"></div>
+</main>
+<script>
+/* ---- Aufgaben ----
+   p: Teilaufgaben [Frage, Lösung, Einheit, Toleranz(optional, absolut)] */
+const T = [
+/* ================= KAPITEL 4 ================= */
+{ch:"k4", id:"a1", t:"Preiselastizität bei linearer PAF", s:"Folien 15–20", l:1,
+ sc:`Ein Café verkauft Bagels. Die Preis-Absatz-Funktion pro Tag lautet <span class="f">x = 120 − 4p</span>. Aktueller Preis <span class="f">p = 18</span> (Cent-genau ist egal, rechne in €). Das Café plant eine Preiserhöhung um <b>4 %</b>.`,
+ p:[["Wie viele Bagels werden aktuell abgesetzt?",48,"Stück"],
+    ["Direkte Preiselastizität η beim aktuellen Preis?",-1.5,""],
+    ["Prozentuale Absatzänderung laut Elastizität bei +4 %?",-6,"%"],
+    ["Neue Absatzmenge, näherungsweise mit η berechnet?",45.12,"Stück",0.02],
+    ["Neue Absatzmenge exakt aus der PAF?",45.12,"Stück",0.02]],
+ h:`η = (dx/dp) · (p/x). Bei <span class="f">x = 120 − 4p</span> ist dx/dp = −4. Die prozentuale Absatzänderung ≈ η · prozentuale Preisänderung.`,
+ so:[`x = 120 − 4·18 = <b>48</b>`,`η = −4 · 18/48 = <b>−1,5</b>`,`Δx/x ≈ η · Δp/p = −1,5 · 4 % = <b>−6 %</b>`,`x<sup>neu</sup> ≈ 48 · (1 − 0,06) = <b>45,12</b>`,`p<sup>neu</sup> = 18,72 → x = 120 − 74,88 = <b>45,12</b>`],
+ take:`Bei einer linearen PAF ist die Näherung exakt: Tangente und PAF fallen zusammen (B₁ = B₂ auf Folie 19).`},
+
+{ch:"k4", id:"a2", t:"Näherungsfehler bei gekrümmter PAF", s:"Folien 19–20", l:2,
+ sc:`Ein Online-Shop schätzt für ein Ladekabel <span class="f">x = 1000 / p</span> (x in Stück pro Woche). Aktueller Preis <span class="f">p = 20</span>, geplante Preiserhöhung um <b>10 %</b>.`,
+ p:[["Aktueller Absatz x?",50,"Stück"],
+    ["Steigung f′(p) beim aktuellen Preis?",-2.5,""],
+    ["Preiselastizität η?",-1,""],
+    ["Neue Menge näherungsweise mit η?",45,"Stück",0.02],
+    ["Neue Menge exakt?",45.45,"Stück",0.02],
+    ["Fehler der Näherung (exakt − näherungsweise)?",0.45,"Stück",0.02]],
+ h:`Ableitung von 1000/p ist −1000/p². Die Näherung läuft entlang der Tangente (Punkt B₂), die exakte Lösung auf der Kurve (B₁).`,
+ so:[`x = 1000/20 = <b>50</b>`,`f′(p) = −1000/p² = −1000/400 = <b>−2,5</b>`,`η = −2,5 · 20/50 = <b>−1</b>`,`Δx/x ≈ −1 · 10 % = −10 % → x ≈ <b>45</b>`,`p = 22 → x = 1000/22 = <b>45,45</b>`,`45,45 − 45 = <b>0,45</b>`],
+ take:`Je größer die Preisänderung und je stärker die PAF gekrümmt ist, desto ungenauer die lineare Approximation mit η.`},
+
+{ch:"k4", id:"a3", t:"Elastizität und Umsatz", s:"Folien 13–15", l:2,
+ sc:`Wieder das Café aus Aufgabe 1: <span class="f">x = 120 − 4p</span>, Ausgangspreis 18 €, neuer Preis 18,72 €. Umsatz = Menge · Preis.`,
+ p:[["Umsatz beim alten Preis?",864,"€"],
+    ["Umsatz beim neuen Preis (x = 45,12)?",844.65,"€",0.1],
+    ["Bei welchem Preis ist der Umsatz maximal?",15,"€"],
+    ["Wie groß ist der maximale Umsatz?",900,"€"],
+    ["Preiselastizität im Umsatzmaximum?",-1,""]],
+ h:`Umsatz U(p) = p · (120 − 4p) = 120p − 4p². Ableiten und null setzen.`,
+ so:[`U = 18 · 48 = <b>864</b>`,`U = 18,72 · 45,12 = <b>844,65</b> → Umsatz sinkt um 19,35 €`,`U′(p) = 120 − 8p = 0 → p = <b>15</b>`,`x = 60 → U = <b>900</b>`,`η = −4 · 15/60 = <b>−1</b>`],
+ take:`|η| > 1 (elastisch): Preiserhöhung senkt den Umsatz. |η| < 1: Preiserhöhung steigert ihn. Bei η = −1 ist der Umsatz maximal.`},
+
+{ch:"k4", id:"a4", t:"Elastizität aus zwei Beobachtungen", s:"Folie 15", l:1,
+ sc:`Ein Getränkehändler hat den Preis für eine Kiste Limo von 5,00 € auf 5,50 € erhöht. Der Wochenabsatz fiel von 2.000 auf 1.760 Kisten.`,
+ p:[["Prozentuale Preisänderung?",10,"%"],
+    ["Prozentuale Absatzänderung?",-12,"%"],
+    ["Preiselastizität η?",-1.2,""],
+    ["Ausgehend von 5,00 €: erwarteter Absatz bei einer Preissenkung um 5 % (mit η)?",2120,"Kisten",2]],
+ h:`η = (Δx/x) / (Δp/p) mit den alten Werten als Basis.`,
+ so:[`Δp/p = 0,50/5 = <b>10 %</b>`,`Δx/x = −240/2000 = <b>−12 %</b>`,`η = −12 %/10 % = <b>−1,2</b>`,`Δx/x ≈ −1,2 · (−5 %) = +6 % → 2000 · 1,06 = <b>2120</b>`]},
+
+{ch:"k4", id:"a5", t:"Konsumentenrente und ihre Veränderung", s:"Folien 25–28", l:1,
+ sc:`Für Konzertkarten gilt <span class="f">p = 30 − ½x</span> bzw. <span class="f">x = 60 − 2p</span> (x in Hundert Karten). Der Veranstalter senkt den Preis von 12 € auf 8 €.`,
+ p:[["Absatz beim Preis 12?",36,""],
+    ["Konsumentenrente beim Preis 12?",324,""],
+    ["Absatz beim Preis 8?",44,""],
+    ["Konsumentenrente beim Preis 8?",484,""],
+    ["Zuwachs der Konsumentenrente?",160,""],
+    ["Davon: Rechteck-Anteil der bisherigen Käufer?",144,""]],
+ h:`Die KR ist das Dreieck zwischen PAF und Preislinie: ½ · Menge · (Höchstpreis − Preis). Höchstpreis = 30.`,
+ so:[`x = 60 − 24 = <b>36</b>`,`KR = ½ · 36 · (30 − 12) = <b>324</b>`,`x = 60 − 16 = <b>44</b>`,`KR = ½ · 44 · (30 − 8) = <b>484</b>`,`484 − 324 = <b>160</b>`,`Rechteck: 36 · (12 − 8) = <b>144</b>; Dreieck der Neukunden: ½ · 8 · 4 = 16`],
+ take:`Die Zunahme zerfällt in Rechteck (alte Käufer zahlen weniger) plus kleines Dreieck (neue Käufer).`},
+
+{ch:"k4", id:"a6", t:"Zeitliche Preisdifferenzierung schöpft KR ab", s:"Folien 21–26", l:2,
+ sc:`Gleiche PAF wie in Aufgabe 5: <span class="f">p = 30 − ½x</span>. Statt einheitlich 12 € verkauft der Veranstalter zuerst „Premiere-Tickets“ zu 20 €, danach die restlichen Karten zu 12 €. Kein Käufer wartet strategisch.`,
+ p:[["Erlös bei Einheitspreis 12?",432,""],
+    ["Absatz in der Premiere-Phase (p = 20)?",20,""],
+    ["Absatz in der zweiten Phase (p = 12)?",16,""],
+    ["Gesamterlös mit Preisdifferenzierung?",592,""],
+    ["Verbleibende Konsumentenrente insgesamt?",164,""]],
+ h:`Zuerst kaufen alle mit Zahlungsbereitschaft ≥ 20. In Phase 2 kommen die mit Zahlungsbereitschaft zwischen 12 und 20 hinzu. Die KR besteht dann aus zwei Dreiecken.`,
+ so:[`12 · 36 = <b>432</b>`,`x = 60 − 40 = <b>20</b>`,`36 − 20 = <b>16</b>`,`20 · 20 + 12 · 16 = 400 + 192 = <b>592</b>`,`½ · 20 · 10 + ½ · 16 · 8 = 100 + 64 = <b>164</b>`],
+ take:`Erlös + KR ist in beiden Fällen 756. Die 160 € Mehrerlös sind genau die abgeschöpfte Konsumentenrente.`},
+
+{ch:"k4", id:"a7", t:"Räumliche Preisdifferenzierung", s:"Folie 24", l:3,
+ sc:`Ein Hersteller verkauft ein Gerät in zwei getrennten Märkten (keine Re-Importe möglich). Stückkosten 10 €, keine Fixkosten.<br>Markt A: <span class="f">x<sub>A</sub> = 100 − 2p</span> · Markt B: <span class="f">x<sub>B</sub> = 60 − 2p</span>`,
+ p:[["Gewinnmaximaler Preis in Markt A?",30,"€"],
+    ["Gewinnmaximaler Preis in Markt B?",20,"€"],
+    ["Gesamtgewinn mit zwei Preisen?",1000,"€"],
+    ["Gewinnmaximaler Einheitspreis für beide Märkte (beide kaufen)?",25,"€"],
+    ["Gewinn mit Einheitspreis?",900,"€"]],
+ h:`Gewinn G = (p − 10) · x(p). Ableiten, null setzen. Für den Einheitspreis die Nachfrage addieren: x = 160 − 4p.`,
+ so:[`G<sub>A</sub> = (p−10)(100−2p), G′ = 120 − 4p = 0 → p = <b>30</b>, x = 40, G = 800`,`G<sub>B</sub> = (p−10)(60−2p), G′ = 80 − 4p = 0 → p = <b>20</b>, x = 20, G = 200`,`800 + 200 = <b>1000</b>`,`G = (p−10)(160−4p), G′ = 200 − 8p = 0 → p = <b>25</b>`,`x = 60 (A: 50, B: 10) → G = 15 · 60 = <b>900</b>`],
+ take:`Lohnt nur, weil die Teilmärkte verschiedene PAF haben (Folie 24). Bei identischer PAF wäre der Vorteil null.`},
+
+{ch:"k4", id:"a8", t:"Mediaplanung mit bedingten Wahrscheinlichkeiten", s:"Folien 30–31", l:2,
+ sc:`E-Bike-Hersteller. P(Kauf) = 1,2 % in der Gesamtbevölkerung, P(Kauf | über 55) = 3 %. 25 % der Bevölkerung sind über 55.<br>
+ Option A: Sendung mit 150.000 Zuschauern über 55, Kosten 30.000 €.<br>
+ Option B: Sendung mit 400.000 repräsentativen Zuschauern, Kosten 45.000 €.`,
+ p:[["Erwartete Zahl potenzieller Käufer bei A?",4500,""],
+    ["Erwartete Zahl potenzieller Käufer bei B?",4800,""],
+    ["Werbekosten pro potenziellem Käufer bei A?",6.67,"€",0.01],
+    ["… bei B?",9.38,"€",0.01],
+    ["Der Spot überzeugt 5 % der potenziellen Käufer, Deckungsbeitrag 150 € pro Rad. Gewinn (DB − Kosten) bei A?",3750,"€"],
+    ["… bei B?",-9000,"€"],
+    ["P(über 55 | Kauf)? (Satz von Bayes)",62.5,"%"],
+    ["P(Kauf | unter 55)?",0.6,"%",0.01]],
+ h:`Käufer = Zuschauer · bedingte Kaufwahrscheinlichkeit. Bayes: P(A|B) = P(B|A) · P(A) / P(B). Für „unter 55“: Gesamtwahrscheinlichkeit P(Kauf) = 0,25 · 3 % + 0,75 · P(Kauf|unter 55).`,
+ so:[`150.000 · 3 % = <b>4.500</b>`,`400.000 · 1,2 % = <b>4.800</b>`,`30.000/4.500 = <b>6,67 €</b>`,`45.000/4.800 = <b>9,38 €</b>`,`4.500 · 5 % · 150 − 30.000 = 33.750 − 30.000 = <b>3.750</b>`,`4.800 · 5 % · 150 − 45.000 = 36.000 − 45.000 = <b>−9.000</b>`,`0,03 · 0,25 / 0,012 = <b>62,5 %</b>`,`(1,2 % − 0,25 · 3 %) / 0,75 = 0,45 %/0,75 = <b>0,6 %</b>`],
+ take:`Mehr Kontakte sind nicht automatisch besser. Entscheidend ist die Zielgruppe pro Euro.`},
+
+/* ================= KAPITEL 5 ================= */
+{ch:"k5", id:"b1", t:"Cobb-Douglas einsetzen", s:"Folien 4–5", l:1,
+ sc:`Eine Bäckerei produziert nach <span class="f">x = 2 · r₁<sup>½</sup> · r₂<sup>½</sup></span> (r₁ Arbeitsstunden, r₂ kg Mehl).`,
+ p:[["Output bei r₁ = 16, r₂ = 25?",40,""],
+    ["Output, wenn nur r₁ vervierfacht wird (r₁ = 64, r₂ = 25)?",80,""],
+    ["Output, wenn beide Faktoren verdoppelt werden (32, 50)?",80,""],
+    ["Isoquante x = 40: wie viel Mehl braucht man bei r₁ = 10?",40,"kg"]],
+ h:`Für die Isoquante x = 40 setzen: 40 = 2 · √(10 · r₂) → nach r₂ auflösen.`,
+ so:[`2 · 4 · 5 = <b>40</b>`,`2 · 8 · 5 = <b>80</b>`,`2 · √1600 = 2 · 40 = <b>80</b>`,`√(10 r₂) = 20 → 10 r₂ = 400 → r₂ = <b>40</b>`],
+ take:`Verdoppeln beider Faktoren verdoppelt hier den Output. Viermal so viel von nur einem Faktor bringt ebenfalls nur das Doppelte.`},
+
+{ch:"k5", id:"b2", t:"Punkte auf der Isoquante vs. Minimalkosten", s:"Folien 11–15", l:2,
+ sc:`Straßenbau: <span class="f">x = √(r₁ · r₂)</span>. 1 Arbeitsstunde (r₁) kostet q₁ = 50 €, eine Einheit Energie (100 kWh, r₂) kostet q₂ = 20 €. Es sollen x = 10 Einheiten gebaut werden.`,
+ p:[["Benötigte Energie, wenn r₁ = 4 Stunden eingesetzt werden?",25,""],
+    ["Kosten dieser Kombination (4 | 25)?",700,"€"],
+    ["Kosten der Kombination r₁ = 10, r₂ = 10?",700,"€"],
+    ["Arbeitseinsatz r₁ in der Minimalkostenkombination?",6.32,"h",0.02],
+    ["Energieeinsatz r₂ in der Minimalkostenkombination?",15.81,"",0.02],
+    ["Minimalkosten K(10)?",632.46,"€",0.5]],
+ h:`MKK aus der Vorlesung: r₁ = √(q₂/q₁) · x, r₂ = √(q₁/q₂) · x, K(x) = 2 · √(q₁ q₂) · x.`,
+ so:[`10² = 4 · r₂ → r₂ = <b>25</b>`,`4 · 50 + 25 · 20 = <b>700</b>`,`500 + 200 = <b>700</b>`,`√(20/50) · 10 = √0,4 · 10 = <b>6,32</b>`,`√(50/20) · 10 = √2,5 · 10 = <b>15,81</b>`,`2 · √1000 · 10 = <b>632,46</b> (Probe: 316,2 + 316,2)`],
+ take:`Beide Punkte sind technisch effizient (auf der Isoquante), aber nicht kostenminimal. Effizienz ist notwendig, nicht hinreichend.`},
+
+{ch:"k5", id:"b3", t:"Kostenfunktion herleiten", s:"Folien 12–15", l:2,
+ sc:`<span class="f">x = r₁<sup>½</sup> · r₂<sup>½</sup></span>, Faktorpreise q₁ = 36 €, q₂ = 16 €.`,
+ p:[["Kosten pro Stück: K(x) = c · x. Wie groß ist c?",48,"€"],
+    ["r₁ in der MKK für x = 30?",20,""],
+    ["r₂ in der MKK für x = 30?",45,""],
+    ["K(30)?",1440,"€"],
+    ["Ausgaben für Faktor 1 in der MKK (q₁ · r₁)?",720,"€"]],
+ h:`Lösungsweg der Folien 14–15: r₂ = x²/r₁ einsetzen, nach r₁ ableiten, null setzen.`,
+ so:[`K(x) = 2 · √(36 · 16) · x = 2 · 24 · x = <b>48x</b>`,`r₁ = √(16/36) · 30 = ⅔ · 30 = <b>20</b>`,`r₂ = √(36/16) · 30 = 1,5 · 30 = <b>45</b>`,`36 · 20 + 16 · 45 = <b>1440</b> = 48 · 30 ✓`,`36 · 20 = <b>720</b>, genau die Hälfte der Kosten`],
+ take:`Bei dieser Cobb-Douglas-Funktion (Exponenten je ½) gibt man im Optimum für beide Faktoren gleich viel aus. Gute Probe für die Klausur.`},
+
+{ch:"k5", id:"b4", t:"Lohnsenkung: gleicher Output vs. gleiche Kosten", s:"Folien 16–23", l:3,
+ sc:`Fortsetzung von Aufgabe B3 (q₂ = 16). Der Lohn sinkt von q₁ = 36 € auf <b>q₁ = 25 €</b>.`,
+ p:[["Neue Kostenfunktion K(x) = c · x: c?",40,"€"],
+    ["Gleicher Output x = 30: neuer Arbeitseinsatz r₁?",24,""],
+    ["… neuer Energieeinsatz r₂?",37.5,""],
+    ["… neue Kosten?",1200,"€"],
+    ["Gleiche Kosten (1.440 €): neuer Output x?",36,""],
+    ["… Arbeitseinsatz r₁?",28.8,""],
+    ["… Energieeinsatz r₂?",45,""]],
+ h:`Gleicher Output: nur die MKK-Formeln mit neuem q₁. Gleiche Kosten: 40x = 1440 auflösen, dann MKK für das neue x.`,
+ so:[`2 · √(25 · 16) = 2 · 20 = <b>40</b>`,`√(16/25) · 30 = 0,8 · 30 = <b>24</b> (vorher 20)`,`√(25/16) · 30 = 1,25 · 30 = <b>37,5</b> (vorher 45)`,`40 · 30 = <b>1200</b>`,`1440/40 = <b>36</b>`,`0,8 · 36 = <b>28,8</b>`,`1,25 · 36 = <b>45</b> (unverändert)`],
+ take:`Preiseffekt: Arbeit ersetzt Energie (Fall 1). Einkommenseffekt: mit gleichem Budget wird mehr produziert (Fall 2). Hier hebt sich beides beim Energieeinsatz gerade auf, im Allgemeinen ist die Gesamtwirkung unklar (Folie 21).`},
+
+{ch:"k5", id:"b5", t:"Limitationale Produktion", s:"Folie 6", l:1,
+ sc:`Ein Fahrradbauer braucht pro Rad genau 2 Arbeitsstunden und 5 Einzelteile (feste Kombination). Verfügbar: 40 Stunden und 120 Einzelteile. Lohn 30 €/h, Einzelteil 8 €.`,
+ p:[["Maximal produzierbare Räder?",20,""],
+    ["Ungenutzte Einzelteile?",20,""],
+    ["Variable Kosten pro Rad?",100,"€"],
+    ["Mit 5.000 € Fixkosten: Durchschnittskosten bei 200 Rädern?",125,"€"],
+    ["Grenzkosten bei 200 Rädern?",100,"€"]],
+ h:`Der knappe Faktor bestimmt den Output: x = min(r₁/2, r₂/5).`,
+ so:[`min(40/2, 120/5) = min(20, 24) = <b>20</b>`,`120 − 5 · 20 = <b>20</b>`,`2 · 30 + 5 · 8 = <b>100</b>`,`(5000 + 100 · 200)/200 = <b>125</b>`,`K′(x) = <b>100</b>`],
+ take:`Mehr Einzelteile ohne mehr Arbeit erhöhen den Output nicht: Punkte rechts/oberhalb der Isoquanten-Ecke sind Verschwendung.`},
+
+{ch:"k5", id:"b6", t:"Fixe, variable, Grenz- und Durchschnittskosten", s:"Folien 24–26", l:2,
+ sc:`Eine Druckerei hat <span class="f">K(x) = 2000 + 20x + 0,05x²</span> (x Bücher pro Monat).`,
+ p:[["Variable Kosten bei x = 100?",2500,"€"],
+    ["Durchschnittskosten DK(100)?",45,"€"],
+    ["Grenzkosten GK(100)?",30,"€"],
+    ["Menge mit minimalen Durchschnittskosten?",200,""],
+    ["Minimale Durchschnittskosten?",40,"€"],
+    ["Zusatzauftrag: 1 Buch mehr (von 100 auf 101) zum Preis 35 €. Gewinnänderung exakt?",4.95,"€",0.02]],
+ h:`DK = K/x, GK = K′(x). Minimum von DK: Ableitung von 2000/x + 20 + 0,05x null setzen.`,
+ so:[`20 · 100 + 0,05 · 100² = <b>2500</b>`,`4500/100 = <b>45</b>`,`GK = 20 + 0,1x = <b>30</b>`,`−2000/x² + 0,05 = 0 → x² = 40.000 → x = <b>200</b>`,`2000/200 + 20 + 10 = <b>40</b> (= GK(200), Schnittpunkt!)`,`K(101) − K(100) = 20 + 0,05 · 201 = 30,05 → 35 − 30,05 = <b>4,95</b>`],
+ take:`Für Mengenentscheidungen zählen die Grenzkosten (30), nicht die Durchschnittskosten (45). Der Auftrag zu 35 € lohnt sich, obwohl 35 < DK.`},
+
+{ch:"k5", id:"b7", t:"Perfekte Substitution: Ecklösung", s:"Folie 7", l:2,
+ sc:`Ein Hektar Feld wird entweder mit 4 h Unkraut jäten oder mit 8 l Herbizid sauber, beliebig mischbar (<span class="f">x = r₁/4 + r₂/8</span>). Lohn 25 €/h, Herbizid 15 €/l.`,
+ p:[["Kosten pro Hektar nur mit Jäten?",100,"€"],
+    ["Kosten pro Hektar nur mit Herbizid?",120,"€"],
+    ["Kosten pro Hektar mit der Mischung 2 h + 4 l?",110,"€"],
+    ["Ab welchem Stundenlohn lohnt sich Herbizid?",30,"€"],
+    ["Bei Lohn 32 €/h: Kosten für 50 Hektar?",6000,"€"]],
+ h:`Bei geraden Isoquanten liegt das Kostenminimum in einer Ecke: man nimmt nur den Faktor, der pro Hektar billiger ist.`,
+ so:[`4 · 25 = <b>100</b>`,`8 · 15 = <b>120</b>`,`2 · 25 + 4 · 15 = <b>110</b> (genau dazwischen, nie optimal)`,`4 · q₁ = 120 → q₁ = <b>30</b>`,`Herbizid: 50 · 120 = <b>6.000</b> (Jäten wäre 50 · 128 = 6.400)`],
+ take:`Kleine Preisänderungen können hier einen kompletten Wechsel des Verfahrens auslösen.`},
+
+/* ================= KAPITEL 10 ================= */
+{ch:"k10", id:"c1", t:"Einkommensteuer nach § 32a EStG (2025)", s:"Folien 5–9", l:2,
+ sc:`Tarif 2025: <table><tr><th>zvE</th><th>ESt</th></tr>
+ <tr><td>bis 12.096</td><td>0</td></tr>
+ <tr><td>12.097 – 17.443</td><td>(932,3 · y + 1.400) · y, y = (zvE − 12.096)/10.000</td></tr>
+ <tr><td>17.444 – 68.480</td><td>(176,64 · z + 2.397) · z + 1.015,13, z = (zvE − 17.443)/10.000</td></tr>
+ <tr><td>68.481 – 277.825</td><td>0,42 · zvE − 10.911,92</td></tr>
+ <tr><td>ab 277.826</td><td>0,45 · zvE − 19.246,67</td></tr></table>
+ ESt auf volle Euro abrunden. Berechne für <b>zvE = 40.000 €</b> und <b>zvE = 100.000 €</b>.`,
+ p:[["ESt bei 40.000 €?",7320,"€",1.5],
+    ["Durchschnittssteuersatz bei 40.000 €?",18.3,"%",0.05],
+    ["Grenzsteuersatz bei 40.000 €?",31.94,"%",0.05],
+    ["ESt bei 100.000 €?",31088,"€",1.5],
+    ["Durchschnittssteuersatz bei 100.000 €?",31.09,"%",0.05],
+    ["Grenzsteuersatz bei 100.000 €?",42,"%",0.05]],
+ h:`Grenzsteuersatz = Ableitung T′(B). In Zone 3: T′ = (2 · 176,64 · z + 2.397) / 10.000 (Kettenregel, z hängt mit 1/10.000 von zvE ab).`,
+ so:[`z = 22.557/10.000 = 2,2557 → (176,64 · 2,2557 + 2.397) · 2,2557 + 1.015,13 = 7.320,82 → <b>7.320</b>`,`7.320/40.000 = <b>18,30 %</b>`,`(2 · 176,64 · 2,2557 + 2.397)/10.000 = 0,3194 → <b>31,94 %</b>`,`0,42 · 100.000 − 10.911,92 = 31.088,08 → <b>31.088</b>`,`31.088/100.000 = <b>31,09 %</b>`,`lineare Zone → <b>42 %</b>`],
+ take:`Der Grenzsteuersatz liegt immer über dem Durchschnittssteuersatz, solange der Tarif progressiv ist (wie Grenzkosten über DK im steigenden Bereich).`},
+
+{ch:"k10", id:"c2", t:"Gehaltserhöhung beim Mediangehalt", s:"Folie 6", l:2,
+ sc:`zvE = 52.159 € (Beispiel aus der Vorlesung). Gleicher Tarif wie in C1. Die Person bekommt 1.000 € mehr zu versteuerndes Einkommen.`,
+ p:[["ESt bei 52.159 €?",11465,"€",1.5],
+    ["Grenzsteuersatz bei 52.159 €?",36.23,"%",0.05],
+    ["Näherung über den Grenzsteuersatz: Mehrsteuer auf 1.000 €?",362.3,"€",1],
+    ["Exakte Mehrsteuer (ESt bei 53.159 € minus ESt bei 52.159 €)?",364,"€",1.5],
+    ["Netto von der Erhöhung bleiben (exakt)?",636,"€",1.5]],
+ h:`z = (52.159 − 17.443)/10.000 = 3,4716. Für die Näherung: ΔT ≈ T′(B) · ΔB, gleiche Idee wie Δx ≈ f′(p) · Δp in Kapitel 4.`,
+ so:[`(176,64 · 3,4716 + 2.397) · 3,4716 + 1.015,13 = 11.465,42 → <b>11.465</b> (Ø 21,98 %)`,`(2 · 176,64 · 3,4716 + 2.397)/10.000 = <b>36,23 %</b>`,`0,3623 · 1.000 = <b>362,30</b>`,`z = 3,5716 → 11.829,53 → 11.829; 11.829 − 11.465 = <b>364</b>`,`1.000 − 364 = <b>636</b>`],
+ take:`Für Entscheidungen über „ein bisschen mehr“ (Überstunden, Bonus) zählt der Grenzsteuersatz, nicht der Durchschnittssteuersatz.`},
+
+{ch:"k10", id:"c3", t:"Eigener Stufentarif", s:"Folien 4–5", l:1,
+ sc:`Ein fiktiver Staat besteuert so: die ersten 10.000 € steuerfrei, Einkommen zwischen 10.000 und 50.000 € mit 20 %, alles darüber mit 40 % (Stufen-Grenzsteuersätze).`,
+ p:[["Steuer bei B = 30.000 €?",4000,"€"],
+    ["Durchschnittssteuersatz bei 30.000 €?",13.33,"%",0.05],
+    ["Steuer bei B = 80.000 €?",20000,"€"],
+    ["Durchschnittssteuersatz bei 80.000 €?",25,"%"],
+    ["Gehaltserhöhung von 48.000 € auf 53.000 €: Mehrsteuer?",1600,"€"],
+    ["Effektiver Steuersatz auf diese Erhöhung?",32,"%"]],
+ h:`Jeder Euro wird mit dem Satz seiner Zone belastet. Die Erhöhung liegt teils in der 20 %-, teils in der 40 %-Zone.`,
+ so:[`0,2 · 20.000 = <b>4.000</b>`,`4.000/30.000 = <b>13,33 %</b>`,`0,2 · 40.000 + 0,4 · 30.000 = <b>20.000</b>`,`20.000/80.000 = <b>25 %</b>`,`0,2 · 2.000 + 0,4 · 3.000 = <b>1.600</b>`,`1.600/5.000 = <b>32 %</b>`],
+ take:`Schon ein Freibetrag erzeugt Progression im Durchschnittssteuersatz, auch wenn der Grenzsteuersatz zeitweise konstant ist.`},
+
+{ch:"k10", id:"c4", t:"Verrechnungspreis im Konzern", s:"Folie 14", l:2,
+ sc:`Die deutsche Mutter AG (Steuersatz 50 %) produziert eine Maschine für 600 € und liefert sie zum Verrechnungspreis P an die ausländische Tochter AG (Steuersatz 40 %). Die Tochter verkauft sie für 1.000 € an Kunden.`,
+ p:[["Konzerngewinn nach Steuern bei P = 800?",220,"€"],
+    ["Konzerngewinn nach Steuern bei P = 600?",240,"€"],
+    ["Um wie viel € sinkt der Konzerngewinn je 1 € höherem P?",0.1,"€",0.005],
+    ["Das Finanzamt akzeptiert nur P zwischen 700 und 900. Optimaler Konzerngewinn?",230,"€"],
+    ["Umgekehrt: Deutschland 30 %, Ausland 40 %, erlaubt 700–900. Optimaler Konzerngewinn?",270,"€"]],
+ h:`Gewinn nach Steuern = (1 − 0,5) · (P − 600) + (1 − 0,4) · (1000 − P). Ausmultiplizieren und nach P ordnen.`,
+ so:[`0,5 · 200 + 0,6 · 200 = 100 + 120 = <b>220</b>`,`0 + 0,6 · 400 = <b>240</b>`,`G = 300 − 0,1 · P → <b>0,10 €</b> je Euro`,`P so niedrig wie möglich: P = 700 → 0,5 · 100 + 0,6 · 300 = <b>230</b>`,`Jetzt P hoch: P = 900 → 0,7 · 300 + 0,6 · 100 = <b>270</b>`],
+ take:`Gewinn wird dorthin verlagert, wo der Steuersatz niedriger ist. Die Differenz der Steuersätze ist der Hebel pro Euro.`},
+
+{ch:"k10", id:"c5", t:"Tax Shield: Eigen- oder Fremdkapital?", s:"Folien 15–17", l:2,
+ sc:`Ein Unternehmen hat EBIT = 2.000.000 €, Unternehmenssteuersatz 30 %. Variante U: rein eigenfinanziert. Variante L: zusätzlich 3.000.000 € Kredit zu 6 % Zinsen. Alles nach Steuern wird ausgeschüttet.`,
+ p:[["Zinszahlung in Variante L?",180000,"€"],
+    ["Unternehmenssteuer bei U?",600000,"€"],
+    ["Unternehmenssteuer bei L?",546000,"€"],
+    ["Summe an Eigen- und Fremdkapitalgeber bei L?",1454000,"€"],
+    ["Tax Shield (Vorteil von L gegenüber U)?",54000,"€"],
+    ["Mit persönlichen Steuern: Zinsen 42 %, Dividenden 25 %. Netto bei U?",1050000,"€"],
+    ["… netto bei L (Zinsempfänger + Eigentümer)?",1059900,"€"]],
+ h:`Zinsen mindern den Gewinn vor Steuern, Dividenden nicht. Tax Shield = Steuersatz · Zinsen. Dann jede Zahlung beim Empfänger mit seinem Satz besteuern.`,
+ so:[`0,06 · 3.000.000 = <b>180.000</b>`,`0,3 · 2.000.000 = <b>600.000</b>`,`0,3 · 1.820.000 = <b>546.000</b>`,`180.000 + 1.274.000 = <b>1.454.000</b> (U: 1.400.000)`,`0,3 · 180.000 = <b>54.000</b>`,`1.400.000 · 0,75 = <b>1.050.000</b>`,`180.000 · 0,58 + 1.274.000 · 0,75 = 104.400 + 955.500 = <b>1.059.900</b>`],
+ take:`Die persönliche Zinsbesteuerung frisst den Großteil des Tax Shields auf (nur noch 9.900 € statt 54.000 € Vorteil). Genau das meint „Zinsbesteuerung beim Bondholder ändert dieses Beispiel“.`},
+
+{ch:"k10", id:"c6", t:"Umsatzsteuer verhindert einen Kauf", s:"Folie 18", l:1,
+ sc:`K ist bereit, für Produkt X höchstens 110 € (brutto) zu zahlen. V hat Herstellkosten von 100 €.`,
+ p:[["Mindestpreis brutto bei 19 % USt?",119,"€"],
+    ["Mindestpreis brutto bei 7 % USt?",107,"€"],
+    ["Verhandlungsspielraum bei 7 % (Differenz)?",3,"€"],
+    ["Steuereinnahme bei 7 %, wenn zum Mindestpreis verkauft wird?",7,"€"],
+    ["Wie hoch dürften V's Kosten höchstens sein, damit der Kauf bei 19 % zustande kommt?",92.44,"€",0.02]],
+ h:`Brutto = Netto · (1 + Steuersatz). Für die letzte Frage rückwärts: 110 / 1,19.`,
+ so:[`100 · 1,19 = <b>119</b> > 110 → kein Kauf, keine Steuer`,`100 · 1,07 = <b>107</b>`,`110 − 107 = <b>3</b>`,`<b>7</b>`,`110/1,19 = <b>92,44</b>`],
+ take:`Die Steuer zerstört einen Tausch, der beiden genützt hätte, und bringt dem Staat trotzdem nichts ein (Wohlfahrtsverlust).`},
+
+{ch:"k10", id:"c7", t:"Warum Tauschringe attraktiv sind", s:"Folien 19–21", l:2,
+ sc:`Kristina verdient als Köchin 25 € brutto je Stunde, ihr Grenzsteuersatz ist 35 % (Sozialabgaben ignorieren). Sie möchte ihren Garten anlegen lassen: 20 Stunden à 40 € netto beim Gärtner, plus 19 % USt.`,
+ p:[["Kristinas Nettolohn pro Stunde?",16.25,"€"],
+    ["Bruttopreis des Gartenauftrags?",952,"€"],
+    ["Wie viele Stunden muss Kristina dafür arbeiten?",58.58,"h",0.05],
+    ["Im Tauschring (Stunde gegen Stunde): wie viele Stunden kocht sie?",20,"h"],
+    ["Steuern insgesamt im Geldweg (ESt auf Kristinas Lohn + USt)?",664.62,"€",1]],
+ h:`Nettolohn = Brutto · (1 − Grenzsteuersatz). Stunden = Bruttopreis / Nettolohn. Steuern = alles, was Kristina brutto verdient, minus die 800 €, die beim Gärtner netto ankommen.`,
+ so:[`25 · 0,65 = <b>16,25</b>`,`20 · 40 · 1,19 = <b>952</b>`,`952/16,25 = <b>58,58</b>`,`<b>20</b>`,`58,58 · 25 = 1.464,62 brutto; 1.464,62 − 800 = <b>664,62</b> (ESt 512,62 + USt 152)`],
+ take:`Fast 3 Stunden eigene Arbeit für 1 Stunde fremde. Der Steuerkeil verdrängt Konsum und macht Tauschringe (und Schwarzarbeit) attraktiv.`}
+];
+
+/* ---- Rendering ---- */
+const KEY = "bwl-uebungen-v1";
+const store = JSON.parse(localStorage.getItem(KEY) || "{}");
+const save = () => localStorage.setItem(KEY, JSON.stringify(store));
+const CH = {k4:["Kapitel 4 · Absatz","Elastizität, Konsumentenrente, Preisdifferenzierung, Mediaplanung"],k5:["Kapitel 5 · Produktion","Produktionsfunktion, Minimalkosten, Kostenbegriffe"],k10:["Kapitel 10 · Steuern","Steuersätze, Konzern, Finanzierung, Umsatzsteuer"]};
+const LV = ["","Basis","Mittel","Knobel"];
+const fmt = n => n.toLocaleString("de-DE",{maximumFractionDigits:2});
+function parse(s){
+  s = String(s).trim().replace(/[\s€%]/g,"").replace(/[−–]/g,"-");
+  if(!s) return NaN;
+  if(s.includes(",") ){ s = s.replace(/\./g,"").replace(",","."); }
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,"");
+  return Number(s);
+}
+const tol = (a,t) => t ?? Math.max(Math.abs(a)*0.005, 0.011);
+
+let html = "", cur = "";
+T.forEach((k,ti)=>{
+  if(k.ch!==cur){ cur=k.ch; html += `<h2 class="ch" data-ch="${k.ch}">${CH[k.ch][0]} <span>${CH[k.ch][1]}</span></h2>`; }
+  const n = T.filter((x,i)=>x.ch===k.ch && i<=ti).length;
+  const pre = {k4:"A",k5:"B",k10:"C"}[k.ch];
+  html += `<section class="task" id="${k.id}" data-ch="${k.ch}">
+   <div class="th"><h3>${pre}${n} · ${k.t}<span class="lvl l${k.l}">${LV[k.l]}</span></h3><span class="meta">${k.s}</span></div>
+   <div class="sc">${k.sc}</div><div class="parts">` +
+   k.p.map((q,i)=>`<div class="part" data-i="${i}"><span class="lt">${"abcdefghij"[i]})</span><label for="${k.id}-${i}">${q[0]}</label>
+     <span class="inp"><input id="${k.id}-${i}" inputmode="decimal" autocomplete="off"><span class="u">${q[2]}</span></span><span class="st"></span></div>`).join("") +
+   `</div><div class="acts"><button class="chk">Prüfen</button><button class="hb">Tipp</button><button class="sb">Lösungsweg</button></div>
+   <div class="hint hide"><b>Tipp:</b> ${k.h}</div>
+   <div class="sol hide"><b>Lösungsweg</b><ol type="a">${k.so.map(x=>`<li>${x}</li>`).join("")}</ol>${k.take?`<div class="take">Merke: ${k.take}</div>`:""}</div></section>`;
+});
+document.getElementById("list").innerHTML = html;
+
+function check(k, el, quiet){
+  let all = true;
+  k.p.forEach((q,i)=>{
+    const part = el.querySelector(`.part[data-i="${i}"]`), inp = part.querySelector("input"), st = part.querySelector(".st");
+    const v = parse(inp.value);
+    part.classList.remove("ok","no"); st.textContent = "";
+    if(inp.value.trim()===""){ all=false; return; }
+    const good = Math.abs(v - q[1]) <= tol(q[1], q[3]);
+    if(good){ part.classList.add("ok"); st.textContent = "✓ richtig"; }
+    else { all=false; if(!quiet){ part.classList.add("no"); st.textContent = isNaN(v) ? "Keine Zahl erkannt" : (Math.sign(v)!==Math.sign(q[1]) && q[1]!==0 ? "Vorzeichen prüfen" : "Noch nicht, nochmal rechnen"); } }
+  });
+  el.classList.toggle("done", all);
+}
+function tally(){
+  let c=0,t=0;
+  T.forEach(k=>k.p.forEach((q,i)=>{ t++; const v=parse((store[k.id]||{})[i]??""); if(!isNaN(v) && Math.abs(v-q[1])<=tol(q[1],q[3])) c++; }));
+  pc.textContent=c; pt.textContent=t; pb.style.width=(100*c/t)+"%";
+}
+T.forEach(k=>{
+  const el = document.getElementById(k.id);
+  k.p.forEach((q,i)=>{ const inp = el.querySelector(`#${k.id}-${i}`); const v=(store[k.id]||{})[i]; if(v!=null) inp.value=v;
+    inp.addEventListener("input",()=>{ (store[k.id] ??= {})[i]=inp.value; save(); });
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ check(k,el); tally(); const nx=el.querySelector(`#${k.id}-${i+1}`); if(nx) nx.focus(); } }); });
+  el.querySelector(".chk").onclick=()=>{ check(k,el); tally(); };
+  el.querySelector(".hb").onclick=()=>el.querySelector(".hint").classList.toggle("hide");
+  el.querySelector(".sb").onclick=()=>el.querySelector(".sol").classList.toggle("hide");
+  check(k,el,true);
+});
+tally();
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed", x===b));
+  const f=b.dataset.f; document.querySelectorAll("[data-ch]").forEach(e=>e.style.display = f==="all"||e.dataset.ch===f ? "" : "none");
+});
+reset.onclick=()=>{ if(!confirm("Alle Eingaben löschen?")) return; localStorage.removeItem(KEY); location.reload(); };
+</script>
+</body>
+</html>
